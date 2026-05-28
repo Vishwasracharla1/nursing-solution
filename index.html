@@ -1,0 +1,2612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Nursing Solution — Hospital Management System</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --primary:#2563EB;--primary-dark:#1E40AF;--primary-light:#DBEAFE;
+  --bg:#F8FAFF;--card:#FFFFFF;--text:#1E293B;--text-sec:#64748B;
+  --border:#E2E8F0;--success:#10B981;--warning:#F59E0B;--danger:#EF4444;
+  --ai:#7C3AED;--sidebar-w:230px;--navbar-h:60px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow:hidden}
+/* NAVBAR */
+#navbar{position:fixed;top:0;left:0;right:0;height:var(--navbar-h);background:#fff;border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 16px;gap:12px;z-index:100;box-shadow:0 1px 8px rgba(37,99,235,.07)}
+.logo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:18px;color:var(--primary-dark);min-width:180px;letter-spacing:-.5px}
+.logo-icon{width:32px;height:32px;background:linear-gradient(135deg,var(--primary),var(--primary-dark));border-radius:8px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px;font-weight:800}
+#personaSelect{border:1.5px solid var(--primary-light);border-radius:8px;padding:6px 10px;font-family:inherit;font-size:13px;font-weight:600;color:var(--primary-dark);background:var(--primary-light);cursor:pointer;outline:none}
+.nav-search{flex:1;max-width:320px;display:flex;align-items:center;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:6px 12px;gap:8px}
+.nav-search input{border:none;background:transparent;font-family:inherit;font-size:13px;width:100%;outline:none;color:var(--text)}
+.nav-icon{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text-sec);font-size:16px;position:relative;transition:.15s}
+.nav-icon:hover{background:var(--bg);color:var(--primary)}
+.badge{position:absolute;top:4px;right:4px;background:var(--danger);color:#fff;border-radius:50%;width:16px;height:16px;font-size:9px;display:flex;align-items:center;justify-content:center;font-weight:700}
+.shift-timer{font-size:12px;font-weight:700;color:var(--primary);background:var(--primary-light);padding:4px 10px;border-radius:20px}
+.avatar{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--primary-dark));color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;cursor:pointer}
+/* NOTIFICATION DROPDOWN */
+.notif-wrap{position:relative}
+.notif-panel{display:none;position:absolute;top:44px;right:0;width:320px;background:#fff;border:1px solid var(--border);border-radius:12px;box-shadow:0 8px 32px rgba(0,0,0,.12);z-index:200;overflow:hidden}
+.notif-panel.open{display:block}
+.notif-header{padding:12px 16px;font-weight:700;font-size:14px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
+.notif-item{padding:10px 16px;border-bottom:1px solid var(--border);display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+.notif-item:hover{background:var(--bg)}
+.notif-dot{width:8px;height:8px;border-radius:50%;margin-top:4px;flex-shrink:0}
+.notif-text{font-size:12px;line-height:1.4}
+.notif-time{font-size:11px;color:var(--text-sec);margin-top:2px}
+/* LAYOUT */
+#layout{display:flex;padding-top:var(--navbar-h);height:100vh}
+/* SIDEBAR */
+#sidebar{width:var(--sidebar-w);background:#fff;border-right:1px solid var(--border);display:flex;flex-direction:column;overflow-y:auto;flex-shrink:0;position:fixed;left:0;top:var(--navbar-h);bottom:0;z-index:50}
+.sidebar-persona-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--text-sec);padding:16px 16px 6px}
+.sidebar-tab{display:flex;align-items:center;gap:10px;padding:9px 16px;cursor:pointer;border-radius:8px;margin:1px 8px;font-size:13px;font-weight:500;color:var(--text-sec);transition:.15s;user-select:none}
+.sidebar-tab:hover{background:var(--bg);color:var(--primary)}
+.sidebar-tab.active{background:var(--primary-light);color:var(--primary);font-weight:700}
+.sidebar-tab .tab-icon{font-size:15px;width:18px;text-align:center}
+/* MAIN */
+#main{margin-left:var(--sidebar-w);flex:1;overflow-y:auto;padding:24px;height:calc(100vh - var(--navbar-h))}
+.screen{display:none;animation:fadeIn .2s ease}
+.screen.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+/* CARDS & STATS */
+.stat-grid{display:grid;gap:14px;margin-bottom:20px}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:3px;box-shadow:0 1px 6px rgba(0,0,0,.04);min-height:120px}
+.stat-val{font-size:22px;font-weight:800;color:var(--primary-dark);line-height:1;min-height:28px;display:flex;align-items:flex-end}
+.stat-label{font-size:10px;color:var(--text-sec);font-weight:500;line-height:1.2;min-height:28px}
+.stat-badge{font-size:10px;font-weight:600;padding:2px 7px;border-radius:20px;align-self:flex-start;margin-top:2px}
+.badge-danger{background:#FEE2E2;color:var(--danger)}
+.badge-warning{background:#FEF9C3;color:#B45309}
+.badge-success{background:#D1FAE5;color:#065F46}
+.badge-primary{background:var(--primary-light);color:var(--primary)}
+.badge-ai{background:#EDE9FE;color:var(--ai)}
+.badge-med{background:#F0FDF4;color:#15803D}
+/* Monochrome card style */
+.stat-card .stat-val{color:#111 !important}
+.stat-card .stat-label{color:#111 !important}
+.stat-card .stat-badge{background:#E5E7EB !important;color:#111 !important}
+/* SECTION TITLE */
+.section-title{font-size:15px;font-weight:700;color:var(--text);margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.section-title .ai-tag{font-size:10px;font-weight:700;background:#EDE9FE;color:var(--ai);padding:2px 6px;border-radius:20px}
+/* TABLES */
+.tbl-wrap{background:var(--card);border:1px solid var(--border);border-radius:12px;overflow:auto;box-shadow:0 1px 6px rgba(0,0,0,.04);margin-bottom:20px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{background:var(--bg);padding:10px 14px;text-align:left;font-weight:600;font-size:12px;color:var(--text-sec);border-bottom:1px solid var(--border)}
+td{padding:10px 14px;border-bottom:1px solid var(--border);color:var(--text);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:#FAFBFF}
+/* RISK BADGES */
+.risk-high{background:#FEE2E2;color:var(--danger);font-size:11px;font-weight:700;padding:2px 8px;border-radius:20px}
+.risk-med{background:#FEF9C3;color:#B45309;font-size:11px;font-weight:700;padding:2px 8px;border-radius:20px}
+.risk-low{background:#D1FAE5;color:#065F46;font-size:11px;font-weight:700;padding:2px 8px;border-radius:20px}
+/* TWO/THREE COLUMN */
+.col2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.col3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+.col-auto{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
+/* PANEL */
+.panel{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px;box-shadow:0 1px 6px rgba(0,0,0,.04);margin-bottom:16px}
+.panel-header{font-size:14px;font-weight:700;margin-bottom:12px;color:var(--text)}
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:8px;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;border:none;transition:.15s}
+.btn-primary{background:var(--primary);color:#fff}
+.btn-primary:hover{background:var(--primary-dark)}
+.btn-outline{background:#fff;color:var(--primary);border:1.5px solid var(--primary)}
+.btn-outline:hover{background:var(--primary-light)}
+.btn-danger{background:var(--danger);color:#fff}
+.btn-success{background:var(--success);color:#fff}
+.btn-ai{background:var(--ai);color:#fff}
+.btn-sm{padding:4px 10px;font-size:11px;border-radius:6px}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+/* ALERT ITEM */
+.alert-item{display:flex;align-items:flex-start;gap:10px;padding:10px 14px;border-radius:10px;margin-bottom:8px;font-size:13px}
+.alert-danger{background:#FEF2F2;border:1px solid #FECACA}
+.alert-warning{background:#FFFBEB;border:1px solid #FDE68A}
+.alert-success{background:#F0FDF4;border:1px solid #A7F3D0}
+.alert-ai{background:#F5F3FF;border:1px solid #DDD6FE}
+.alert-icon{font-size:16px;margin-top:1px}
+.alert-title{font-weight:600;font-size:13px}
+.alert-sub{font-size:12px;color:var(--text-sec);margin-top:2px}
+/* PATIENT CARD */
+.patient-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px;box-shadow:0 1px 6px rgba(0,0,0,.04)}
+.patient-name{font-weight:700;font-size:14px;margin-bottom:4px}
+.patient-meta{font-size:12px;color:var(--text-sec);margin-bottom:8px}
+.patient-detail{font-size:12px;color:var(--text-sec);display:flex;gap:6px;align-items:center;margin-bottom:3px}
+/* TIMELINE */
+.timeline{list-style:none;padding-left:16px;border-left:2px solid var(--primary-light);margin:0}
+.timeline li{position:relative;padding:0 0 14px 18px;font-size:13px}
+.timeline li::before{content:'';width:10px;height:10px;border-radius:50%;background:var(--primary);position:absolute;left:-6px;top:3px;border:2px solid #fff;box-shadow:0 0 0 2px var(--primary)}
+.timeline-time{font-size:11px;color:var(--text-sec);margin-bottom:2px}
+/* PROGRESS BAR */
+.prog-bar{background:var(--border);border-radius:20px;height:6px;overflow:hidden;min-width:80px}
+.prog-fill{height:100%;border-radius:20px;background:var(--primary)}
+.prog-fill-danger{background:var(--danger)}
+.prog-fill-warning{background:var(--warning)}
+.prog-fill-success{background:var(--success)}
+/* CSS BAR CHART */
+.bar-chart{display:flex;gap:6px;align-items:flex-end;height:80px;padding:8px 0 0}
+.bar-col{display:flex;flex-direction:column;align-items:center;gap:4px;flex:1}
+.bar-fill{width:100%;border-radius:4px 4px 0 0;background:var(--primary);min-height:4px;transition:.4s}
+.bar-label{font-size:10px;color:var(--text-sec)}
+.bar-val{font-size:11px;font-weight:600;color:var(--primary)}
+/* WARD MAP */
+.ward-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:8px}
+.ward-cell{padding:8px 6px;border-radius:8px;text-align:center;font-size:11px;font-weight:600;cursor:pointer;transition:.15s}
+.ward-cell:hover{opacity:.8}
+.wc-red{background:#FEE2E2;color:var(--danger);border:1px solid #FECACA}
+.wc-yellow{background:#FEF9C3;color:#B45309;border:1px solid #FDE68A}
+.wc-green{background:#D1FAE5;color:#065F46;border:1px solid #A7F3D0}
+.wc-blue{background:var(--primary-light);color:var(--primary);border:1px solid #BFDBFE}
+/* FORM */
+.form-row{display:flex;flex-direction:column;gap:4px;margin-bottom:12px}
+.form-row label{font-size:12px;font-weight:600;color:var(--text-sec)}
+.form-row input,.form-row select,.form-row textarea{font-family:inherit;font-size:13px;border:1.5px solid var(--border);border-radius:8px;padding:8px 12px;color:var(--text);outline:none;background:#fff;transition:.15s}
+.form-row input:focus,.form-row select:focus,.form-row textarea:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(37,99,235,.1)}
+textarea{resize:vertical;min-height:80px}
+/* CHECKLIST */
+.checklist-item{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px}
+.checklist-item:last-child{border-bottom:none}
+.chk-icon{font-size:16px}
+/* SPARKLINE */
+.spark{font-size:13px;font-weight:700}
+.spark-up{color:var(--danger)}
+.spark-dn{color:var(--success)}
+.spark-st{color:var(--text-sec)}
+/* AI EXPLAIN BOX */
+.ai-box{background:#F5F3FF;border:1px solid #DDD6FE;border-radius:10px;padding:14px;margin-top:12px}
+.ai-box-title{font-size:12px;font-weight:700;color:var(--ai);margin-bottom:6px;display:flex;align-items:center;gap:6px}
+.ai-box-text{font-size:12px;color:#4C1D95;line-height:1.6}
+/* PAGE TITLE */
+.page-title{font-size:20px;font-weight:800;color:var(--text);margin-bottom:18px;display:flex;align-items:center;gap:10px}
+.page-subtitle{font-size:13px;color:var(--text-sec);font-weight:400;margin-top:2px}
+/* ISBAR */
+.isbar-section{border-left:3px solid var(--primary);padding:10px 14px;margin-bottom:10px;background:#FAFBFF;border-radius:0 8px 8px 0}
+.isbar-label{font-size:11px;font-weight:800;text-transform:uppercase;color:var(--primary);margin-bottom:3px}
+.isbar-text{font-size:13px;color:var(--text);line-height:1.5}
+/* PILL TAGS */
+.tag{display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:600;padding:2px 8px;border-radius:20px;background:var(--primary-light);color:var(--primary);margin:2px}
+.tag-danger{background:#FEE2E2;color:var(--danger)}
+.tag-ai{background:#EDE9FE;color:var(--ai)}
+/* STATUS PILL */
+.status-due{background:#FEF9C3;color:#B45309;font-size:11px;font-weight:700;padding:2px 8px;border-radius:20px}
+.status-given{background:#D1FAE5;color:#065F46;font-size:11px;font-weight:700;padding:2px 8px;border-radius:20px}
+.status-overdue{background:#FEE2E2;color:var(--danger);font-size:11px;font-weight:700;padding:2px 8px;border-radius:20px}
+/* MISC */
+.divider{height:1px;background:var(--border);margin:16px 0}
+.text-sm{font-size:12px;color:var(--text-sec)}
+.font-bold{font-weight:700}
+.mt8{margin-top:8px}
+.mb8{margin-bottom:8px}
+.gap8{gap:8px}
+.flex{display:flex;align-items:center}
+.justify-between{justify-content:space-between}
+.wrap{flex-wrap:wrap}
+.news2-score{display:inline-flex;align-items:center;justify-content:center;width:30px;height:22px;border-radius:6px;font-size:12px;font-weight:800}
+.news2-red{background:#FEE2E2;color:var(--danger)}
+.news2-yellow{background:#FEF9C3;color:#B45309}
+.news2-green{background:#D1FAE5;color:#065F46}
+.metric-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px}
+.metric-row:last-child{border-bottom:none}
+/* DARK MODE STUB */
+body.dark{--bg:#0F172A;--card:#1E293B;--text:#F1F5F9;--text-sec:#94A3B8;--border:#334155}
+body.dark #navbar,body.dark #sidebar{background:#1E293B}
+body.dark .panel,body.dark .stat-card,body.dark .tbl-wrap,body.dark .modal,body.dark .ai-box{background:#1E293B;color:var(--text)}
+body.dark th{background:#0B1220}
+body.dark td,body.dark .checklist-item{border-color:var(--border)}
+body.dark .alert-item{background:#0B1220;border-color:#334155}
+body.dark .ai-box{background:#1a1040;border-color:#4C1D95}
+body.dark .alert-danger{background:#2d1515;border-color:#7f1d1d}
+body.dark .alert-warning{background:#1f1a0a;border-color:#78350f}
+body.dark .alert-success{background:#0a1f12;border-color:#065f46}
+body.dark .ward-cell{border-color:#334155}
+.toast-wrap{position:fixed;right:16px;bottom:16px;display:flex;flex-direction:column;gap:8px;z-index:9999}
+.toast{background:#0F172A;color:#fff;padding:10px 12px;border-radius:8px;font-size:12px;box-shadow:0 8px 20px rgba(0,0,0,.18)}
+.modal-backdrop{position:fixed;inset:0;background:rgba(2,6,23,.5);display:flex;align-items:center;justify-content:center;z-index:9998;padding:20px}
+.modal{background:var(--card);border:1px solid var(--border);border-radius:12px;max-width:640px;width:100%;max-height:88vh;overflow:auto;padding:16px}
+.modal-title{font-size:16px;font-weight:800;margin-bottom:12px}
+.modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
+.ai-fab{position:fixed;right:18px;bottom:28px;z-index:9990;width:46px;height:46px;border-radius:50%;padding:0;justify-content:center;font-size:20px;box-shadow:0 8px 18px rgba(0,0,0,.2)}
+.ai-panel{position:fixed;right:18px;bottom:138px;width:320px;background:var(--card);border:1px solid var(--border);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.2);z-index:9991;padding:12px;display:none}
+.ai-panel.open{display:block}
+.profile-menu{position:fixed;top:52px;right:12px;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:6px;display:none;z-index:9992;min-width:160px}
+.profile-menu.open{display:block}
+.profile-item{padding:8px 10px;border-radius:8px;font-size:12px;cursor:pointer}
+.profile-item:hover{background:var(--bg)}
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav id="navbar">
+  <div class="logo">
+    <!-- <div class="logo-icon">N</div> -->
+    Nursing Solution
+  </div>
+  <select id="personaSelect" onchange="switchPersona(this.value)">
+    <option value="nurse">👩‍⚕️ Staff Nurse</option>
+    <option value="charge">🏥 Charge Nurse</option>
+    <option value="physician">👨‍⚕️ Physician</option>
+    <option value="pharmacist">💊 Pharmacist</option>
+    <option value="patient">🧑 Patient</option>
+    <option value="educator">📚 Patient Educator</option>
+    <option value="quality">📋 Quality & Compliance</option>
+    <option value="cno">Chief Nursing Officer</option>
+    <option value="admin">⚙️ Hospital Admin</option>
+  </select>
+  <div style="margin-left:auto;display:flex;align-items:center;gap:6px">
+    <div class="avatar">SN</div>
+  </div>
+</nav>
+
+<!-- SIDEBAR -->
+<aside id="sidebar"></aside>
+
+<!-- MAIN -->
+<div id="layout">
+  <div id="main"></div>
+</div>
+
+<script>
+// ===================== DATA =====================
+const PERSONAS = {
+  nurse:{
+    label:'Staff Nurse',avatar:'SN',
+    tabs:[
+      {id:'nurse-dashboard',icon:'📊',label:'Dashboard'},
+      {id:'nurse-patients',icon:'👥',label:'My Patients'},
+      {id:'nurse-vitals',icon:'❤️',label:'Vitals Monitoring'},
+      {id:'nurse-meds',icon:'💊',label:'Medication Admin'},
+      {id:'nurse-docs',icon:'📝',label:'Documentation'},
+      {id:'nurse-tasks',icon:'✅',label:'Tasks & Alerts'},
+      {id:'nurse-handoff',icon:'🔄',label:'Shift Handoff'},
+      {id:'nurse-discharge',icon:'🚪',label:'Discharge'},
+      {id:'nurse-messages',icon:'💬',label:'Messages'},
+    ]
+  },
+  charge:{
+    label:'Charge Nurse',avatar:'CN',
+    tabs:[
+      {id:'charge-ward',icon:'🏥',label:'Ward Dashboard'},
+      {id:'charge-alloc',icon:'👥',label:'Staff Allocation'},
+      {id:'charge-tasks',icon:'✅',label:'Task Management'},
+      {id:'charge-escalations',icon:'🚨',label:'Escalations'},
+      {id:'charge-risk',icon:'⚠️',label:'Patient Risk View'},
+      {id:'charge-shift',icon:'🔄',label:'Shift Management'},
+      {id:'charge-resources',icon:'📦',label:'Resource Allocation'},
+      {id:'charge-reports',icon:'📋',label:'Reports'},
+    ]
+  },
+  physician:{
+    label:'Physician',avatar:'DR',
+    tabs:[
+      {id:'phys-dashboard',icon:'📊',label:'Clinical Dashboard'},
+      {id:'phys-alerts',icon:'🚨',label:'Critical Alerts'},
+      {id:'phys-review',icon:'🩺',label:'Patient Review'},
+      {id:'phys-orders',icon:'📋',label:'Orders'},
+      {id:'phys-escalations',icon:'⚠️',label:'Escalations'},
+      {id:'phys-labs',icon:'🧪',label:'Lab Trends'},
+      {id:'phys-ai',icon:'🤖',label:'AI Insights'},
+      {id:'phys-messages',icon:'💬',label:'Messages'},
+    ]
+  },
+  pharmacist:{
+    label:'Pharmacist',avatar:'PH',
+    tabs:[
+      {id:'pharma-queue',icon:'💊',label:'Medication Queue'},
+      {id:'pharma-interact',icon:'⚗️',label:'Interaction Checks'},
+      {id:'pharma-highrisk',icon:'⚠️',label:'High Risk Drugs'},
+      {id:'pharma-overrides',icon:'🔓',label:'Overrides'},
+      {id:'pharma-analytics',icon:'📊',label:'Medication Analytics'},
+      {id:'pharma-reports',icon:'📋',label:'Reports'},
+    ]
+  },
+  patient:{
+    label:'Patient',avatar:'PT',
+    tabs:[
+      {id:'pt-careplan',icon:'📋',label:'My Care Plan'},
+      {id:'pt-meds',icon:'💊',label:'Medications'},
+      {id:'pt-appointments',icon:'📅',label:'Appointments'},
+      {id:'pt-education',icon:'📚',label:'Education'},
+      {id:'pt-messages',icon:'💬',label:'Messages'},
+      {id:'pt-reports',icon:'📊',label:'Reports'},
+      {id:'pt-discharge',icon:'🚪',label:'Discharge Plan'},
+    ]
+  },
+  educator:{
+    label:'Patient Educator',avatar:'PE',
+    tabs:[
+      {id:'edu-queue',icon:'📋',label:'Education Queue'},
+      {id:'edu-discharge',icon:'🚪',label:'Discharge Patients'},
+      {id:'edu-templates',icon:'📝',label:'Education Templates'},
+      {id:'edu-teachback',icon:'🎓',label:'Teach-back'},
+      {id:'edu-language',icon:'🌐',label:'Language Management'},
+      {id:'edu-reports',icon:'📊',label:'Reports'},
+    ]
+  },
+  quality:{
+    label:'Quality & Compliance',avatar:'QC',
+    tabs:[
+      {id:'qual-audit',icon:'📊',label:'Audit Dashboard'},
+      {id:'qual-compliance',icon:'✅',label:'Compliance Reports'},
+      {id:'qual-trails',icon:'🤖',label:'AI Decision Trails'},
+      {id:'qual-overrides',icon:'🔓',label:'Overrides'},
+      {id:'qual-incidents',icon:'🚨',label:'Incidents'},
+      {id:'qual-metrics',icon:'📋',label:'NABH/JCI Metrics'},
+      {id:'qual-activity',icon:'👤',label:'User Activity'},
+    ]
+  },
+  cno:{
+    label:'Chief Nursing Officer',avatar:'CNO',
+    tabs:[
+      {id:'cno-cockpit',icon:'🧭',label:'CNO Cockpit'},
+      {id:'cno-quality',icon:'✅',label:'Quality Outcomes'},
+      {id:'cno-escalations',icon:'🚨',label:'Escalation Map'},
+      {id:'cno-retention',icon:'👥',label:'Retention & Burnout'},
+    ]
+  },
+  admin:{
+    label:'Hospital Admin',avatar:'HA',
+    tabs:[
+      {id:'admin-exec',icon:'📊',label:'Executive Dashboard'},
+      {id:'admin-ops',icon:'⚙️',label:'Operations'},
+      {id:'admin-staffing',icon:'👥',label:'Staffing'},
+      {id:'admin-analytics',icon:'📈',label:'Patient Analytics'},
+      {id:'admin-finance',icon:'💰',label:'Finance Impact'},
+      {id:'admin-ai',icon:'🤖',label:'AI Performance'},
+      {id:'admin-compliance',icon:'✅',label:'Compliance'},
+      {id:'admin-settings',icon:'🔧',label:'Settings'},
+    ]
+  }
+};
+
+const PATIENTS = [
+  {name:'Rahul Sharma',age:52,room:'ICU-204',diagnosis:'Sepsis',risk:'High',physician:'Dr. Agarwal',meds:'Piperacillin, Norepinephrine',alerts:'NEWS2 Critical',bp:'88/54',hr:'118',spo2:'91',temp:'38.9',rr:'24',news2:8},
+  {name:'Priya Mehta',age:34,room:'W-301',diagnosis:'Pneumonia',risk:'Medium',physician:'Dr. Joshi',meds:'Amoxicillin, Azithromycin',alerts:'O2 borderline',bp:'118/74',hr:'92',spo2:'94',temp:'37.8',rr:'18',news2:4},
+  {name:'Anil Kumar',age:67,room:'ICU-206',diagnosis:'COPD Exacerbation',risk:'High',physician:'Dr. Verma',meds:'Salbutamol, Ipratropium',alerts:'SpO2 dropping',bp:'142/88',hr:'104',spo2:'88',temp:'37.2',rr:'26',news2:7},
+  {name:'Sunita Patel',age:45,room:'W-310',diagnosis:'UTI',risk:'Low',physician:'Dr. Singh',meds:'Nitrofurantoin',alerts:'None',bp:'122/80',hr:'78',spo2:'98',temp:'37.1',rr:'14',news2:1},
+  {name:'Ramesh Gupta',age:71,room:'ICU-202',diagnosis:'CHF',risk:'High',physician:'Dr. Agarwal',meds:'Furosemide, Digoxin',alerts:'Sepsis probability 78%',bp:'96/62',hr:'108',spo2:'90',temp:'38.2',rr:'22',news2:6},
+  {name:'Kavita Shah',age:29,room:'W-305',diagnosis:'Appendicitis (Post-op)',risk:'Low',physician:'Dr. Joshi',meds:'Cefazolin, Ketorolac',alerts:'None',bp:'116/72',hr:'80',spo2:'99',temp:'36.8',rr:'13',news2:1},
+  {name:'Mohan Das',age:58,room:'W-312',diagnosis:'T2 Diabetes',risk:'Medium',physician:'Dr. Verma',meds:'Metformin, Insulin Glargine',alerts:'Glucose 280 mg/dL',bp:'138/86',hr:'84',spo2:'97',temp:'37.0',rr:'16',news2:3},
+  {name:'Anita Roy',age:63,room:'ICU-208',diagnosis:'Ischemic Stroke',risk:'High',physician:'Dr. Singh',meds:'Aspirin, Clopidogrel, Atorvastatin',alerts:'Stroke probability high',bp:'168/98',hr:'96',spo2:'93',temp:'37.4',rr:'18',news2:5},
+];
+
+// ===================== SCREEN RENDERERS =====================
+const SCREENS = {};
+
+// ---- STAFF NURSE ----
+SCREENS['nurse-dashboard'] = ()=>`
+<div class="page-title">📊 Dashboard <span style="font-size:13px;color:var(--text-sec);font-weight:400">Good afternoon, Sarah — ICU/Ward B</span></div><div class="btn-row" style="margin-bottom:12px">
+  <button class="btn btn-outline btn-sm">➕ Add Vitals</button>
+  <button class="btn btn-outline btn-sm">📷 Scan Medication</button>
+  <button class="btn btn-outline btn-sm">📝 Open Note</button>
+  <button class="btn btn-outline btn-sm">🚨 Escalate</button>
+  <button class="btn btn-outline btn-sm">🔄 Start Handoff</button>
+</div>
+<div class="stat-grid" style="grid-template-columns:repeat(6,1fr)">
+  <div class="stat-card"><div class="stat-val">8</div><div class="stat-label">Assigned Patients</div><span class="stat-badge badge-primary">Active</span></div>
+  <div class="stat-card"><div class="stat-val" style="color:var(--warning)">3</div><div class="stat-label">Pending Medications</div><span class="stat-badge badge-warning">Due soon</span></div>
+  <div class="stat-card"><div class="stat-val" style="color:var(--danger)">2</div><div class="stat-label">High Risk Patients</div><span class="stat-badge badge-danger">Urgent</span></div>
+  <div class="stat-card"><div class="stat-val" style="color:var(--warning)">5</div><div class="stat-label">Tasks Due</div><span class="stat-badge badge-warning">4 overdue</span></div>
+  <div class="stat-card"><div class="stat-val" style="color:var(--danger)">1</div><div class="stat-label">Escalations</div><span class="stat-badge badge-danger">Active</span></div>
+  <div class="stat-card"><div class="stat-val" style="color:var(--success)">4h 20m</div><div class="stat-label">Shift Time Remaining</div><span class="stat-badge badge-success">On Track</span></div>
+</div>
+<div class="col2">
+  <div>
+    <div class="section-title">Patient Queue</div>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>Patient</th><th>Room</th><th>Risk</th><th>Status</th></tr></thead>
+      <tbody>
+        ${PATIENTS.map(p=>`<tr><td class="font-bold">${p.name}<br><span class="text-sm">${p.age}y • ${p.physician}</span></td><td>${p.room}</td><td><span class="${p.risk==='High'?'risk-high':p.risk==='Medium'?'risk-med':'risk-low'}">${p.risk}</span></td><td>${p.diagnosis}</td></tr>`).join('')}
+      </tbody>
+    </table></div>
+  </div>
+  <div>
+    <div class="section-title">Smart Tasks Panel <span class="ai-tag">AI Prioritized</span></div>
+    <div class="panel">
+      ${[
+        {icon:'💊',color:'var(--danger)',text:'Medication due in 10 min',sub:'Piperacillin 4.5g IV — Rahul Sharma',time:'08:50'},
+        {icon:'🩺',color:'var(--warning)',text:'BP reassessment required',sub:'Ramesh Gupta — last reading 96/62',time:'09:00'},
+        {icon:'📝',color:'var(--ai)',text:'Progress note incomplete',sub:'Anita Roy — AI draft available',time:'09:15'},
+        {icon:'🔬',color:'var(--warning)',text:'Glucose check due',sub:'Mohan Das — last 280 mg/dL',time:'09:30'},
+        {icon:'🩹',color:'var(--text-sec)',text:'Wound dressing due',sub:'Kavita Shah — post-op day 2',time:'10:00'},
+      ].map(t=>`
+        <div style="display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1px solid var(--border)">
+          <div style="width:32px;height:32px;border-radius:8px;background:${t.color}20;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0">${t.icon}</div>
+          <div style="flex:1"><div style="font-size:13px;font-weight:600;color:var(--text)">${t.text}</div><div class="text-sm">${t.sub}</div></div>
+          <div style="font-size:11px;font-weight:700;color:var(--text-sec)">${t.time}</div>
+        </div>`).join('')}
+    </div>
+    <div class="section-title">AI Alerts Feed <span class="ai-tag">Live</span></div>
+    <div class="alert-item alert-danger"><div class="alert-icon">🚨</div><div><div class="alert-title">NEWS2 Critical — Score 8</div><div class="alert-sub">Rahul Sharma ICU-204 • Sepsis Watch • Physician notified</div></div></div>
+    <div class="alert-item alert-danger"><div class="alert-icon">📉</div><div><div class="alert-title">SpO2 Dropping → 88%</div><div class="alert-sub">Anil Kumar ICU-206 • O2 therapy adjusted — reassess now</div></div></div>
+    <div class="alert-item alert-warning"><div class="alert-icon">⚠️</div><div><div class="alert-title">Medication Conflict Detected</div><div class="alert-sub">Sunita Patel • Amoxicillin + Penicillin allergy — HOLD</div></div></div>
+    
+  </div>
+</div>`;
+
+SCREENS['nurse-patients'] = ()=>`
+<div class="page-title">&#128101; My Patients</div>
+<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px">
+${PATIENTS.map(p=>`
+  <div class="patient-card">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px">
+      <div>
+        <div class="patient-name">${p.name}</div>
+        <div class="patient-meta">${p.age}y • ${p.room} • ${p.physician}</div>
+      </div>
+      <span class="${p.risk==='High'?'risk-high':p.risk==='Medium'?'risk-med':'risk-low'}">${p.risk}</span>
+    </div>
+    <div class="patient-detail">&#129658; <b>Diagnosis:</b>&nbsp;${p.diagnosis}</div>
+    <div class="patient-detail">&#128138; <b>Meds:</b>&nbsp;${p.meds}</div>
+    <div class="patient-detail">&#128151; <b>HR:</b> ${p.hr} � <b>SpO2:</b> ${p.spo2}% � <b>BP:</b> ${p.bp}</div>
+    <div class="patient-detail">&#127777;&#65039; <b>Temp:</b> ${p.temp}�C � <b>RR:</b> ${p.rr}/min</div>
+    <div class="patient-detail">&#128202; <b>NEWS2:</b> <span class="news2-score ${p.news2>=7?'news2-red':p.news2>=5?'news2-yellow':'news2-green'}">${p.news2}</span></div>
+    ${p.alerts!=='None'?`<div class="alert-item alert-warning" style="margin-top:8px;padding:6px 10px"><div class="alert-icon">&#9888;&#65039;</div><div class="alert-sub">${p.alerts}</div></div>`:'<div class="alert-item alert-success" style="margin-top:8px;padding:6px 10px"><div class="alert-icon">&#9989;</div><div class="alert-sub">No active alerts</div></div>'}
+    <div class="btn-row" style="margin-top:8px">
+      <button class="btn btn-outline btn-sm">View</button>
+      <button class="btn btn-outline btn-sm" data-patient="${p.name}">Add Vitals</button>
+    </div>
+  </div>`).join('')}
+</div>`;
+
+SCREENS['nurse-vitals'] = ()=>`
+<div class="page-title">❤️ Vitals Monitoring</div>
+<div class="tbl-wrap"><table>
+  <thead><tr><th>Patient</th><th>Room</th><th>BP (mmHg)</th><th>HR (bpm)</th><th>SpO2 (%)</th><th>Temp (°C)</th><th>RR (/min)</th><th>NEWS2</th><th>Trend</th><th>Status</th></tr></thead>
+  <tbody>
+  ${PATIENTS.map(p=>{
+    const hi=p.risk==='High',med=p.risk==='Medium';
+    const n=p.news2;
+    const nc=n>=7?'news2-red':n>=5?'news2-yellow':'news2-green';
+    const trend=hi?'↑':med?'→':'↓';
+    const tc=hi?'spark-up':med?'spark-st':'spark-dn';
+    const st=hi?'<span class="risk-high">Critical</span>':med?'<span class="risk-med">Monitor</span>':'<span class="risk-low">Stable</span>';
+    return `<tr>
+      <td class="font-bold">${p.name}</td>
+      <td>${p.room}</td>
+      <td style="color:${hi&&p.bp.split('/')[0]<100?'var(--danger)':'inherit'};font-weight:600">${p.bp}</td>
+      <td style="color:${p.hr>100?'var(--warning)':'inherit'};font-weight:600">${p.hr}</td>
+      <td style="color:${p.spo2<92?'var(--danger)':p.spo2<95?'var(--warning)':'var(--success)'};font-weight:600">${p.spo2}%</td>
+      <td style="color:${p.temp>38?'var(--warning)':'inherit'}">${p.temp}</td>
+      <td style="color:${p.rr>20?'var(--warning)':'inherit'}">${p.rr}</td>
+      <td><span class="news2-score ${nc}">${n}</span></td>
+      <td><span class="spark ${tc}">${trend} ${hi?'Worsening':med?'Stable':'Improving'}</span></td>
+      <td>${st}</td>
+    </tr>`;
+  }).join('')}
+  </tbody>
+</table></div>
+<div class="col2">
+  <div class="panel"><div class="panel-header">📊 Average Vitals — Last 6 Hours</div>
+    <div class="bar-chart">
+      ${['07:00','08:00','09:00','10:00','11:00','12:00'].map((h,i)=>{const vals=[72,75,68,78,74,70];return`<div class="bar-col"><div class="bar-val">${vals[i]}</div><div class="bar-fill" style="height:${vals[i]*0.8}px"></div><div class="bar-label">${h}</div></div>`}).join('')}
+    </div>
+    <div class="text-sm mt8">Average Heart Rate (Ward-wide) — bpm</div>
+  </div>
+  <div class="panel"><div class="panel-header">🚨 Vitals Alerts</div>
+    <div class="alert-item alert-danger"><div class="alert-icon">🔴</div><div><b>Rahul Sharma</b> — BP critically low 88/54, NEWS2 8</div></div>
+    <div class="alert-item alert-danger"><div class="alert-icon">🔴</div><div><b>Anil Kumar</b> — SpO2 88%, RR elevated at 26</div></div>
+    <div class="alert-item alert-warning"><div class="alert-icon">🟡</div><div><b>Ramesh Gupta</b> — HR 108, sepsis score rising</div></div>
+    <div class="alert-item alert-warning"><div class="alert-icon">🟡</div><div><b>Anita Roy</b> — BP 168/98, stroke protocol active</div></div>
+  </div>
+</div>`;
+
+SCREENS['nurse-meds'] = ()=>`
+<div class="page-title">💊 Medication Administration</div>
+<div class="col2" style="grid-template-columns:1fr 2fr">
+  <div class="panel" style="height:fit-content"><div class="panel-header">Patients</div>
+    ${PATIENTS.map(p=>`<div style="padding:8px 0;border-bottom:1px solid var(--border);cursor:pointer" onclick="this.parentElement.querySelectorAll('div').forEach(d=>d.style.background='');this.style.background='var(--primary-light)'">
+      <div style="font-size:13px;font-weight:600">${p.name}</div>
+      <div class="text-sm">${p.room}</div>
+      ${p.diagnosis==='Pneumonia'?'<span class="tag-danger tag">⚠️ PCN Allergy</span>':p.risk==='High'?'<span class="tag-danger tag">High Risk</span>':''}
+    </div>`).join('')}
+  </div>
+  <div>
+    <div class="panel" style="margin-bottom:12px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+        <div class="panel-header" style="margin:0">Medication Schedule — Rahul Sharma</div>
+        <div style="display:flex;align-items:center;gap:10px">
+          <div style="background:var(--bg);border:2px dashed var(--primary);border-radius:10px;padding:8px 16px;font-size:13px;color:var(--primary);font-weight:600">📷 BCMA Scanner Ready</div>
+        </div>
+      </div>
+      <table style="width:100%">
+        <thead><tr><th>Medication</th><th>Dose</th><th>Route</th><th>Time</th><th>Status</th><th>Action</th></tr></thead>
+        <tbody>
+          ${[
+            ['Piperacillin-Tazobactam','4.5g','IV','08:00','overdue'],
+            ['Norepinephrine','0.1 mcg/kg/min','IV Drip','Continuous','given'],
+            ['Pantoprazole','40mg','IV','08:00','given'],
+            ['Heparin','5000 units','SC','12:00','due'],
+            ['Paracetamol','1g','IV','10:00','due'],
+          ].map(([m,d,r,t,s])=>`<tr><td class="font-bold">${m}</td><td>${d}</td><td>${r}</td><td>${t}</td>
+            <td><span class="status-${s}">${s.charAt(0).toUpperCase()+s.slice(1)}</span></td>
+            <td>${s==='due'||s==='overdue'?'<button class="btn btn-primary btn-sm">Administer</button>':'<span class="text-sm">✓ Done</span>'}</td>
+          </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>
+    <div class="ai-box">
+      <div class="ai-box-title">🤖 AI Medication Safety Check</div>
+      <div class="alert-item alert-danger" style="margin-bottom:8px"><div class="alert-icon">🚨</div><div><div class="alert-title">Allergy Conflict — HIGH RISK</div><div class="alert-sub">Amoxicillin ordered for Priya Mehta — Penicillin allergy on record. HOLD & notify physician.</div></div></div>
+      <div class="alert-item alert-warning" style="margin-bottom:8px"><div class="alert-icon">⚠️</div><div><div class="alert-title">Duplicate Therapy Warning</div><div class="alert-sub">Pantoprazole + Omeprazole both active for Ramesh Gupta — review orders.</div></div></div>
+      <div class="alert-item alert-danger"><div class="alert-icon">⚠️</div><div><div class="alert-title">High Alert Medication</div><div class="alert-sub">Norepinephrine — requires double nurse verification before administration.</div></div></div>
+    </div>
+  </div>
+</div>`;
+
+SCREENS['nurse-docs'] = ()=>`
+<div class="page-title">📝 Documentation</div>
+<div class="col2" style="grid-template-columns:200px 1fr">
+  <div class="panel" style="height:fit-content">
+    ${[['📋','Admission Note'],['📄','Progress Note'],['🔄','Shift Summary'],['🚪','Discharge Note']].map(([i,l],idx)=>`
+    <div style="padding:10px 12px;border-radius:8px;cursor:pointer;font-size:13px;font-weight:600;color:${idx===1?'var(--primary)':'var(--text-sec)'};background:${idx===1?'var(--primary-light)':'transparent'};margin-bottom:4px">${i} ${l}</div>`).join('')}
+  </div>
+  <div>
+    <div class="panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+        <div><div class="panel-header" style="margin:0">Progress Note — Rahul Sharma</div><div class="text-sm">ICU-204 • Dr. Agarwal • May 27, 2026 09:15</div></div>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-ai btn-sm">🤖 Generate Draft</button>
+          <button class="btn btn-outline btn-sm">🎤 Voice</button>
+        </div>
+      </div>
+      <textarea style="width:100%;min-height:240px;font-family:inherit;font-size:13px;line-height:1.7;border:1.5px solid var(--border);border-radius:8px;padding:14px;color:var(--text)">PROGRESS NOTE — ICU-204 | Rahul Sharma | DOB: 15/06/1974
+
+S: Patient is a 52-year-old male admitted with septic shock, likely source urinary tract. Patient remains intubated and mechanically ventilated. Family reports no change in consciousness overnight.
+
+O:
+  Vitals: BP 88/54 mmHg | HR 118 bpm | RR 24/min | SpO2 91% on FiO2 0.6 | Temp 38.9°C
+  Vent Settings: SIMV, TV 430ml, PEEP 8, FiO2 0.60
+  Labs (09:00): WBC 18.4 K/μL | Lactate 4.2 mmol/L | Creatinine 2.1 mg/dL | Procalcitonin 48.2 ng/mL
+  Lines: PICC line R subclavian — site clean, no redness. Foley — 28 mL/hr (urine output low)
+  GCS: 7T (Eye 2, Motor 4, Verbal T)
+
+A: Septic shock with multi-organ involvement — AKI Stage 2, respiratory failure. Hemodynamically unstable. NEWS2 score 8 — High acuity.
+
+P:
+  1. Continue Piperacillin-Tazobactam 4.5g q8h IV
+  2. Vasopressor support — Norepinephrine titrated to MAP >65
+  3. Strict fluid balance monitoring q1h
+  4. Repeat lactate at 12:00
+  5. Nephrology consult for AKI management
+  6. Family meeting scheduled 14:00
+
+Nursing concerns: IV site assessment q2h. Reposition q2h for pressure sore prevention.
+
+Signed: Sarah Johnson RN | 09:15 AM</textarea>
+      <div class="ai-box" style="margin-top:12px">
+        <div class="ai-box-title">🤖 AI Suggestions</div>
+        <div class="ai-box-text">
+          ⚠️ <b>Missing:</b> Pain assessment score not documented<br>
+          ⚠️ <b>Missing:</b> Skin integrity assessment not recorded<br>
+          ✅ Vital signs complete and timestamped<br>
+          💡 Suggest adding: DVT prophylaxis status and HOB elevation angle
+        </div>
+      </div>
+    </div>
+  </div>
+</div>`;
+
+SCREENS['nurse-tasks'] = ()=>`
+<div class="page-title">✅ Tasks & Alerts</div>
+<div class="col2">
+  <div>
+    <div class="section-title">Pending Tasks</div>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>Task</th><th>Patient</th><th>Priority</th><th>Due</th><th>Status</th></tr></thead>
+      <tbody>
+        ${[
+          ['Piperacillin-Tazobactam administration','Rahul Sharma','🔴 Urgent','08:00','Overdue'],
+          ['Glucose check + insulin adjustment','Mohan Das','🔴 Urgent','09:00','Overdue'],
+          ['BP reassessment post medication','Ramesh Gupta','🟡 High','09:00','Pending'],
+          ['Wound dressing change','Kavita Shah','🟢 Medium','10:00','Pending'],
+          ['Discharge education session','Sunita Patel','🟢 Medium','11:00','Pending'],
+          ['Shift summary documentation','All','🟡 High','12:00','Pending'],
+          ['Handoff preparation ISBAR','All','🔴 Urgent','12:30','Pending'],
+          ['Progress note — Anita Roy','Anita Roy','🟡 High','09:15','Overdue'],
+        ].map(([t,p,pr,d,s])=>`<tr><td class="font-bold">${t}</td><td>${p}</td><td>${pr}</td><td>${d}</td><td><span class="${s==='Overdue'?'status-overdue':s==='Pending'?'status-due':'status-given'}">${s}</span></td></tr>`).join('')}
+      </tbody>
+    </table></div>
+  </div>
+  <div>
+    <div class="section-title">Active Alerts</div>
+    <div class="alert-item alert-danger"><div class="alert-icon">🚨</div><div><div class="alert-title">NEWS2 Score 8 — Rahul Sharma</div><div class="alert-sub">Sepsis protocol activated • Physician Dr. Agarwal notified at 08:42</div><div class="btn-row mt8"><button class="btn btn-outline btn-sm">Acknowledge</button><button class="btn btn-danger btn-sm">Escalate ICU</button></div></div></div>
+    <div class="alert-item alert-danger"><div class="alert-icon">📉</div><div><div class="alert-title">SpO2 88% — Anil Kumar</div><div class="alert-sub">Below safe threshold • O2 therapy increased to 10L/min via mask</div><div class="btn-row mt8"><button class="btn btn-outline btn-sm">Acknowledge</button><button class="btn btn-primary btn-sm">Add Note</button></div></div></div>
+    <div class="alert-item alert-warning"><div class="alert-icon">💊</div><div><div class="alert-title">Medication Overdue — 3 patients</div><div class="alert-sub">Rahul Sharma • Mohan Das • Anita Roy — Schedule review required</div><div class="btn-row mt8"><button class="btn btn-warning btn-sm" style="background:var(--warning);color:#fff;border:none">View All</button></div></div></div>
+    <div class="alert-item alert-ai"><div class="alert-icon">🤖</div><div><div class="alert-title">AI: Sepsis probability rising — Ramesh Gupta</div><div class="alert-sub">Lactate 3.8, HR 108, Temp 38.2 — qSOFA score 2 — Recommend sepsis workup</div></div></div>
+  </div>
+</div>`;
+
+SCREENS['nurse-handoff'] = ()=>`
+<div class="page-title">🔄 Shift Handoff</div>
+<div class="col2">
+  <div>
+    <div class="section-title">AI-Generated ISBAR <span class="ai-tag">AI Draft</span></div>
+    <div class="panel">
+      <div class="isbar-section"><div class="isbar-label">I — Introduction</div><div class="isbar-text">Sarah Johnson, RN (Day Shift, 08:00–14:00) handing off to incoming night nurse for ICU/Ward B. 8 patients assigned. Shift Date: May 27, 2026.</div></div>
+      <div class="isbar-section"><div class="isbar-label">S — Situation</div><div class="isbar-text">Critical: Rahul Sharma (ICU-204) — Septic shock, NEWS2=8, on vasopressors. Anil Kumar (ICU-206) — COPD exacerbation, SpO2 88% on 10L O2. Ramesh Gupta (ICU-202) — CHF, rising sepsis indicators. Anita Roy (ICU-208) — Acute ischemic stroke, BP 168/98. All ICU patients require hourly monitoring.</div></div>
+      <div class="isbar-section"><div class="isbar-label">B — Background</div><div class="isbar-text">Rahul Sharma admitted 3 days ago with gram-negative bacteremia. Cultures pending. Renal function deteriorating (Cr 2.1). Anil Kumar: known COPD Gold Stage 3, admitted yesterday. Ramesh Gupta: CHF NYHA III, BNP 4200 pg/mL. Anita Roy: Stroke onset 6h ago, tPA given 2h post-onset.</div></div>
+      <div class="isbar-section"><div class="isbar-label">A — Assessment</div><div class="isbar-text">Immediate priority: Rahul Sharma — lactate pending at 12:00, family meeting 14:00. Anil Kumar — pending ABG result, pulmonologist consulted. Ramesh Gupta — nephrology consulted. Mohan Das (W-312) — glucose 280, insulin titration in progress. Others: Priya Mehta, Sunita Patel, Kavita Shah — stable, routine monitoring.</div></div>
+      <div class="isbar-section"><div class="isbar-label">R — Recommendation</div><div class="isbar-text">1. Check Rahul Sharma lactate result at 12:00 — escalate if >4.5<br>2. ABG for Anil Kumar on next check<br>3. Glucose check Mohan Das at 15:00<br>4. Wound dressing Kavita Shah at 10:00 pending<br>5. Family update for Ramesh Gupta at 16:00</div></div>
+      <div class="btn-row mt8">
+        <button class="btn btn-primary">✅ Send Handoff</button>
+        <button class="btn btn-outline">✏️ Edit</button>
+        <button class="btn btn-success">📨 Accept Handoff</button>
+      </div>
+    </div>
+  </div>
+  <div>
+    <div class="section-title">Pending Items</div>
+    <div class="panel">
+      ${[
+        {icon:'💊',c:'danger',t:'Piperacillin 12:00 dose — Rahul Sharma',d:'Overdue — must be given before handoff'},
+        {icon:'🧪',c:'warning',t:'Lactate result pending — Lab',d:'Order placed at 11:45, results in ~15 min'},
+        {icon:'📝',c:'warning',t:'Progress note incomplete — Anita Roy',d:'AI draft ready — review and sign'},
+        {icon:'🚨',c:'danger',t:'Escalation active — Rahul Sharma',d:'Physician Dr. Agarwal on-call, update needed'},
+        {icon:'🔬',c:'warning',t:'Glucose recheck pending — Mohan Das',d:'Due at 12:00 before shift end'},
+      ].map(({icon,c,t,d})=>`<div style="display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--border)">
+        <div style="color:var(--${c})">${icon}</div>
+        <div><div style="font-size:13px;font-weight:600">${t}</div><div class="text-sm">${d}</div></div>
+      </div>`).join('')}
+    </div>
+    <div class="section-title" style="margin-top:8px">Handoff Acceptance Status</div>
+    <div class="panel">
+      <div class="checklist-item"><span class="chk-icon">✅</span> Incoming nurse (Ritu Sharma) logged in</div>
+      <div class="checklist-item"><span class="chk-icon">✅</span> ISBAR report generated and reviewed</div>
+      <div class="checklist-item"><span class="chk-icon">⏳</span> Critical patient bedside walkthrough pending</div>
+      <div class="checklist-item"><span class="chk-icon">⏳</span> Digital handoff acceptance pending</div>
+      <div class="checklist-item"><span class="chk-icon">✅</span> Medication reconciliation complete</div>
+    </div>
+  </div>
+</div>`;
+
+SCREENS['nurse-discharge'] = ()=>`
+<div class="page-title">🚪 Discharge</div>
+<div class="col2">
+  <div class="panel"><div class="panel-header">Discharge Candidates</div>
+    ${[
+      {name:'Sunita Patel',room:'W-310',diag:'UTI',ready:true,date:'Today'},
+      {name:'Kavita Shah',room:'W-305',diag:'Post-op Appendicitis',ready:false,date:'Tomorrow'},
+      {name:'Priya Mehta',room:'W-301',diag:'Pneumonia',ready:false,date:'June 1'},
+    ].map(p=>`<div style="padding:12px 0;border-bottom:1px solid var(--border)">
+      <div style="display:flex;justify-content:space-between"><div class="font-bold">${p.name} — ${p.room}</div><span class="${p.ready?'badge-success status-given':'status-due'} stat-badge">${p.ready?'Ready':'Pending'}</span></div>
+      <div class="text-sm">${p.diag} • Discharge: ${p.date}</div>
+      <div class="btn-row" style="margin-top:6px"><button class="btn btn-outline btn-sm">View Checklist</button><button class="btn btn-primary btn-sm">Start Discharge</button></div>
+    </div>`).join('')}
+  </div>
+  <div class="panel"><div class="panel-header">Discharge Checklist — Sunita Patel</div>
+    <div class="checklist-item"><span class="chk-icon">✅</span> Physician discharge order signed</div>
+    <div class="checklist-item"><span class="chk-icon">✅</span> Medications explained to patient</div>
+    <div class="checklist-item"><span class="chk-icon">✅</span> Follow-up appointment booked — June 3, Dr. Singh</div>
+    <div class="checklist-item"><span class="chk-icon">✅</span> Discharge summary generated</div>
+    <div class="checklist-item"><span class="chk-icon">❌</span> Teach-back assessment pending</div>
+    <div class="checklist-item"><span class="chk-icon">❌</span> Transport arranged</div>
+    <div class="checklist-item"><span class="chk-icon">✅</span> Insurance clearance confirmed</div>
+    <div class="ai-box" style="margin-top:12px"><div class="ai-box-title">🤖 AI Discharge Risk Assessment</div><div class="ai-box-text">Readmission risk: <b>Low (12%)</b><br>Missing: Teach-back session not completed — recommend completing before discharge.<br>Allergy bracelet removal confirmed? Please verify.</div></div>
+    <div class="btn-row mt8"><button class="btn btn-primary">Complete Discharge</button><button class="btn btn-ai">🤖 Generate Summary</button></div>
+  </div>
+</div>`;
+
+SCREENS['nurse-messages'] = ()=>`
+<div class="page-title">💬 Messages</div>
+<div class="col2" style="grid-template-columns:280px 1fr;height:calc(100vh - 160px)">
+  <div class="panel" style="overflow-y:auto;padding:0">
+    <div style="padding:14px;border-bottom:1px solid var(--border);font-weight:700;font-size:14px">Inbox (4 unread)</div>
+    ${[
+      {name:'Dr. Agarwal',msg:'Please check Rahul\'s latest lactate — call me',time:'09:02',unread:true,avatar:'DA'},
+      {name:'Charge Nurse Priya',msg:'ICU staffing shortage — float nurse requested',time:'08:55',unread:true,avatar:'CP'},
+      {name:'Pharmacist Rohan',msg:'Amoxicillin HOLD confirmed for Priya Mehta',time:'08:30',unread:false,avatar:'PR'},
+      {name:'Dr. Verma',msg:'Anil Kumar ABG ordered — please collect ASAP',time:'08:15',unread:true,avatar:'DV'},
+      {name:'Lab Team',msg:'Rahul Sharma blood cultures — preliminary positive GNB',time:'07:50',unread:true,avatar:'LT'},
+    ].map(m=>`<div style="padding:12px 14px;border-bottom:1px solid var(--border);cursor:pointer;background:${m.unread?'#EFF6FF':'#fff'}">
+      <div style="display:flex;gap:10px;align-items:flex-start">
+        <div class="avatar" style="width:34px;height:34px;font-size:12px;flex-shrink:0">${m.avatar}</div>
+        <div style="flex:1;min-width:0">
+          <div style="display:flex;justify-content:space-between"><div style="font-weight:${m.unread?700:500};font-size:13px">${m.name}</div><div style="font-size:11px;color:var(--text-sec)">${m.time}</div></div>
+          <div style="font-size:12px;color:var(--text-sec);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${m.msg}</div>
+        </div>
+      </div>
+    </div>`).join('')}
+  </div>
+  <div class="panel" style="display:flex;flex-direction:column;padding:0">
+    <div style="padding:14px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px">
+      <div class="avatar" style="width:36px;height:36px;font-size:13px">DA</div>
+      <div><div style="font-weight:700;font-size:14px">Dr. Agarwal</div><div class="text-sm">Attending Physician — ICU • Online</div></div>
+    </div>
+    <div style="flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px">
+      <div style="align-self:flex-start;max-width:75%"><div style="background:var(--bg);border:1px solid var(--border);border-radius:12px 12px 12px 0;padding:10px 14px;font-size:13px">Sarah, can you check on Rahul Sharma's latest vitals? BP seems concerning from the chart.</div><div class="text-sm" style="margin-top:3px">08:50</div></div>
+      <div style="align-self:flex-end;max-width:75%"><div style="background:var(--primary);color:#fff;border-radius:12px 12px 0 12px;padding:10px 14px;font-size:13px">BP is 88/54, HR 118 — NEWS2 score jumped to 8. Norepinephrine at 0.1 mcg/kg/min. Should I escalate?</div><div class="text-sm" style="margin-top:3px;text-align:right">08:52</div></div>
+      <div style="align-self:flex-start;max-width:75%"><div style="background:var(--bg);border:1px solid var(--border);border-radius:12px 12px 12px 0;padding:10px 14px;font-size:13px">Yes — please check latest lactate and I'll be there in 10 min. Call code if BP drops further.</div><div class="text-sm" style="margin-top:3px">09:02</div></div>
+    </div>
+    <div style="padding:12px 16px;border-top:1px solid var(--border);display:flex;gap:8px">
+      <input type="text" placeholder="Type a message…" style="flex:1;font-family:inherit;font-size:13px;border:1.5px solid var(--border);border-radius:8px;padding:8px 12px;outline:none"/>
+      <button class="btn btn-primary">Send ➤</button>
+    </div>
+  </div>
+</div>`;
+
+// ---- CHARGE NURSE ----
+SCREENS['charge-ward'] = ()=>`
+<div class="page-title">🏥 Ward Dashboard</div>
+<div class="stat-grid" style="grid-template-columns:repeat(5,1fr)">
+  <div class="stat-card"><div class="stat-val">18</div><div class="stat-label">Total Nurses</div><span class="stat-badge badge-primary">On Duty</span></div>
+  <div class="stat-card"><div class="stat-val" style="color:var(--danger)">3</div><div class="stat-label">Overloaded Staff</div><span class="stat-badge badge-danger">Action Needed</span></div>
+  <div class="stat-card"><div class="stat-val" style="color:var(--danger)">5</div><div class="stat-label">Critical Patients</div><span class="stat-badge badge-danger">ICU</span></div>
+  <div class="stat-card"><div class="stat-val" style="color:var(--warning)">7</div><div class="stat-label">Delayed Tasks</div><span class="stat-badge badge-warning">SLA Risk</span></div>
+  <div class="stat-card"><div class="stat-val" style="color:var(--danger)">2</div><div class="stat-label">SLA Breaches</div><span class="stat-badge badge-danger">Reported</span></div>
+</div>
+<div class="col2">
+  <div>
+    <div class="section-title">Nurse Workload</div>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>Nurse</th><th>Patients</th><th>Critical</th><th>Load</th></tr></thead>
+      <tbody>
+        ${[
+          {n:'Sarah Johnson',p:8,c:3,l:95},
+          {n:'Ritu Sharma',p:7,c:2,l:82},
+          {n:'Anoop Nair',p:6,c:2,l:74},
+          {n:'Deepa Krishnan',p:5,c:1,l:60},
+          {n:'Mehul Patel',p:7,c:3,l:90},
+          {n:'Sunanda Roy',p:4,c:0,l:45},
+          {n:'Priya Das',p:6,c:1,l:68},
+          {n:'Kiran Bose',p:5,c:2,l:72},
+        ].map(r=>`<tr>
+          <td class="font-bold">${r.n}</td>
+          <td>${r.p}</td>
+          <td><span class="${r.c>=2?'risk-high':r.c===1?'risk-med':'risk-low'}">${r.c}</span></td>
+          <td style="min-width:120px">
+            <div style="display:flex;align-items:center;gap:8px">
+              <div class="prog-bar" style="flex:1"><div class="prog-fill ${r.l>=85?'prog-fill-danger':r.l>=70?'prog-fill-warning':'prog-fill-success'}" style="width:${r.l}%"></div></div>
+              <span style="font-size:12px;font-weight:700;color:${r.l>=85?'var(--danger)':r.l>=70?'var(--warning)':'var(--success)'}">${r.l}%</span>
+            </div>
+          </td>
+        </tr>`).join('')}
+      </tbody>
+    </table></div>
+  </div>
+  <div>
+    <div class="section-title">Ward Risk Map</div>
+    <div class="panel">
+      <div class="ward-grid">
+        ${[
+          {r:'ICU-201',c:'wc-red'},{r:'ICU-202',c:'wc-red'},{r:'ICU-203',c:'wc-yellow'},{r:'ICU-204',c:'wc-red'},{r:'ICU-205',c:'wc-green'},{r:'ICU-206',c:'wc-red'},
+          {r:'ICU-207',c:'wc-yellow'},{r:'ICU-208',c:'wc-red'},{r:'W-301',c:'wc-yellow'},{r:'W-302',c:'wc-green'},{r:'W-303',c:'wc-green'},{r:'W-304',c:'wc-blue'},
+          {r:'W-305',c:'wc-green'},{r:'W-306',c:'wc-green'},{r:'W-307',c:'wc-yellow'},{r:'W-308',c:'wc-green'},{r:'W-309',c:'wc-blue'},{r:'W-310',c:'wc-green'},
+          {r:'W-311',c:'wc-yellow'},{r:'W-312',c:'wc-yellow'},{r:'W-313',c:'wc-green'},{r:'W-314',c:'wc-green'},{r:'W-315',c:'wc-blue'},{r:'W-316',c:'wc-green'},
+        ].map(b=>`<div class="ward-cell ${b.c}">${b.r}</div>`).join('')}
+      </div>
+      <div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap">
+        <div style="display:flex;align-items:center;gap:4px"><div style="width:12px;height:12px;border-radius:3px;background:var(--danger)"></div><span class="text-sm">Critical</span></div>
+        <div style="display:flex;align-items:center;gap:4px"><div style="width:12px;height:12px;border-radius:3px;background:var(--warning)"></div><span class="text-sm">Monitor</span></div>
+        <div style="display:flex;align-items:center;gap:4px"><div style="width:12px;height:12px;border-radius:3px;background:var(--success)"></div><span class="text-sm">Stable</span></div>
+        <div style="display:flex;align-items:center;gap:4px"><div style="width:12px;height:12px;border-radius:3px;background:var(--primary)"></div><span class="text-sm">Empty</span></div>
+      </div>
+    </div>
+    <div class="ai-box"><div class="ai-box-title">🤖 AI Suggestions</div>
+      <div class="checklist-item" style="border:none;padding:5px 0"><span class="chk-icon">💡</span> Reassign Sarah Johnson — load 95% — transfer 2 patients to Sunanda Roy</div>
+      <div class="checklist-item" style="border:none;padding:5px 0"><span class="chk-icon">⚠️</span> Escalate ICU staffing shortage — float nurse request recommended</div>
+      <div class="checklist-item" style="border:none;padding:5px 0"><span class="chk-icon">💡</span> Mehul Patel overloaded — suggest cross-coverage for W-312</div>
+    </div>
+  </div>
+</div>`;
+
+SCREENS['charge-alloc'] = ()=>`
+<div class="page-title">👥 Staff Allocation</div>
+<div class="col2">
+  <div class="panel"><div class="panel-header">Available Nurses</div>
+    ${[{n:'Sunanda Roy',load:'45%',shift:'Day',spec:'General'},{n:'Deepa Krishnan',load:'60%',shift:'Day',spec:'ICU'},{n:'Kiran Bose',load:'72%',shift:'Day',spec:'General'},{n:'Anoop Nair',load:'74%',shift:'Day',spec:'Cardiac'}].map(n=>`
+    <div style="display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--border)">
+      <div class="avatar" style="width:38px;height:38px;font-size:12px">${n.n.split(' ').map(x=>x[0]).join('')}</div>
+      <div style="flex:1"><div style="font-weight:600;font-size:13px">${n.n}</div><div class="text-sm">${n.spec} • ${n.shift} Shift</div></div>
+      <div><div style="font-size:12px;font-weight:700;color:var(--success)">${n.load} load</div><button class="btn btn-outline btn-sm" style="margin-top:4px">Assign →</button></div>
+    </div>`).join('')}
+  </div>
+  <div>
+    <div class="panel"><div class="panel-header">Current Room Assignments</div>
+    <div class="tbl-wrap" style="margin-bottom:0"><table>
+      <thead><tr><th>Room</th><th>Patient</th><th>Assigned Nurse</th><th>Action</th></tr></thead>
+      <tbody>
+        ${PATIENTS.map(p=>`<tr><td>${p.room}</td><td>${p.name}</td><td>${['Sarah Johnson','Ritu Sharma','Anoop Nair','Deepa Krishnan','Mehul Patel','Sunanda Roy','Priya Das','Kiran Bose'][PATIENTS.indexOf(p)]}</td><td><button class="btn btn-outline btn-sm">Reassign</button></td></tr>`).join('')}
+      </tbody>
+    </table></div>
+    </div>
+    <div class="ai-box"><div class="ai-box-title">🤖 AI Balanced Assignment</div>
+      <div class="ai-box-text">Optimal assignment detected: Move Rahul Sharma from Sarah Johnson to Deepa Krishnan (ICU specialist, 60% load). This reduces load to 82% (safe range). Confidence: 91%</div>
+      <div class="btn-row mt8"><button class="btn btn-ai btn-sm">Apply AI Assignment</button></div>
+    </div>
+  </div>
+</div>`;
+
+SCREENS['charge-escalations'] = ()=>`
+<div class="page-title">🚨 Escalations</div>
+<div class="tbl-wrap"><table>
+  <thead><tr><th>Patient</th><th>Risk Level</th><th>Escalated To</th><th>Status</th><th>Time</th></tr></thead>
+  <tbody>
+    ${[
+      ['Rahul Sharma','Critical','Dr. Agarwal + ICU Head','Active','08:42'],
+      ['Anil Kumar','High','Dr. Verma + Pulmonologist','Acknowledged','08:55'],
+      ['Ramesh Gupta','High','Dr. Agarwal','Pending','09:10'],
+      ['Anita Roy','High','Dr. Singh + Neurology','Acknowledged','07:30'],
+      ['Mohan Das','Medium','Dr. Verma','Pending','09:35'],
+    ].map(([p,r,e,s,t])=>`<tr>
+      <td class="font-bold">${p}</td>
+      <td><span class="${r==='Critical'||r==='High'?'risk-high':'risk-med'}">${r}</span></td>
+      <td>${e}</td>
+      <td><span class="${s==='Active'?'status-overdue':s==='Acknowledged'?'status-given':'status-due'}">${s}</span></td>
+      <td>${t}</td>
+    </tr>`).join('')}
+  </tbody>
+</table></div>
+<div class="section-title">Escalation Timeline — Rahul Sharma</div>
+<div class="panel">
+  <ul class="timeline">
+    <li><div class="timeline-time">08:38</div>AI NEWS2 alert triggered — Score 8 — Sepsis protocol</li>
+    <li><div class="timeline-time">08:40</div>Nurse Sarah Johnson acknowledged alert — vitals confirmed</li>
+    <li><div class="timeline-time">08:42</div>Physician Dr. Agarwal notified via NurseOS messaging</li>
+    <li><div class="timeline-time">08:50</div>Dr. Agarwal reviewed chart remotely — additional orders placed</li>
+    <li><div class="timeline-time">09:05</div>ICU Head Dr. Mehta looped in — standby for ICU upgrade</li>
+    <li><div class="timeline-time">09:30</div>Patient status: Critically unstable — active monitoring</li>
+  </ul>
+</div>`;
+
+SCREENS['charge-tasks'] = ()=>`
+<div class="page-title">✅ Task Management</div>
+<div class="tbl-wrap"><table>
+  <thead><tr><th>Task</th><th>Assigned To</th><th>Patient</th><th>Priority</th><th>SLA</th><th>Status</th></tr></thead>
+  <tbody>
+    ${[
+      ['Piperacillin administration','Sarah Johnson','Rahul Sharma','Critical','08:00','Overdue'],
+      ['ABG collection','Anoop Nair','Anil Kumar','Urgent','09:00','Pending'],
+      ['Sepsis bundle initiation','Mehul Patel','Ramesh Gupta','Urgent','09:15','In Progress'],
+      ['Glucose monitoring','Priya Das','Mohan Das','High','09:30','Pending'],
+      ['Wound care','Sunanda Roy','Kavita Shah','Medium','10:00','Pending'],
+      ['Discharge prep education','Kiran Bose','Sunita Patel','Medium','11:00','Pending'],
+      ['Shift documentation','All Nurses','All','High','12:00','Pending'],
+    ].map(([t,a,p,pr,s,st])=>`<tr>
+      <td class="font-bold">${t}</td><td>${a}</td><td>${p}</td>
+      <td><span class="${pr==='Critical'||pr==='Urgent'?'risk-high':pr==='High'?'risk-med':'risk-low'}">${pr}</span></td>
+      <td>${s}</td>
+      <td><span class="${st==='Overdue'?'status-overdue':st==='In Progress'?'status-due':'status-given'}">${st}</span></td>
+    </tr>`).join('')}
+  </tbody>
+</table></div>`;
+
+SCREENS['charge-risk'] = ()=>`
+<div class="page-title">⚠️ Patient Risk View</div>
+<div class="tbl-wrap"><table>
+  <thead><tr><th>Patient</th><th>Room</th><th>NEWS2</th><th>Sepsis Risk</th><th>Fall Risk</th><th>Pressure Ulcer</th><th>Overall</th></tr></thead>
+  <tbody>
+    ${PATIENTS.map(p=>{
+      const sep=p.risk==='High'?'High':p.risk==='Medium'?'Moderate':'Low';
+      const fall=p.age>60?'High':p.age>40?'Medium':'Low';
+      return `<tr>
+        <td class="font-bold">${p.name}<br><span class="text-sm">${p.age}y</span></td>
+        <td>${p.room}</td>
+        <td><span class="news2-score ${p.news2>=7?'news2-red':p.news2>=5?'news2-yellow':'news2-green'}">${p.news2}</span></td>
+        <td><span class="${sep==='High'?'risk-high':sep==='Moderate'?'risk-med':'risk-low'}">${sep}</span></td>
+        <td><span class="${fall==='High'?'risk-high':fall==='Medium'?'risk-med':'risk-low'}">${fall}</span></td>
+        <td><span class="${p.risk==='High'?'risk-high':'risk-low'}">${p.risk==='High'?'High':'Low'}</span></td>
+        <td><span class="${p.risk==='High'?'risk-high':p.risk==='Medium'?'risk-med':'risk-low'}">${p.risk}</span></td>
+      </tr>`;
+    }).join('')}
+  </tbody>
+</table></div>`;
+
+SCREENS['charge-shift'] = ()=>`
+<div class="page-title">🔄 Shift Management</div>
+<div class="col2">
+  <div class="panel"><div class="panel-header">Current Shift — Day (08:00 – 14:00)</div>
+    <div class="metric-row"><span>Total Staff On Duty</span><span class="font-bold">18 Nurses</span></div>
+    <div class="metric-row"><span>ICU Coverage</span><span class="font-bold" style="color:var(--warning)">3 of 4 required</span></div>
+    <div class="metric-row"><span>Ward Coverage</span><span class="font-bold" style="color:var(--success)">12 of 12</span></div>
+    <div class="metric-row"><span>Float Nurse</span><span class="font-bold">1 Available</span></div>
+    <div class="metric-row"><span>On-Call</span><span class="font-bold">2 Nurses</span></div>
+    <div class="divider"></div>
+    <div class="metric-row"><span>Next Shift (14:00)</span><span class="font-bold">16 confirmed</span></div>
+    <div class="ai-box" style="margin-top:12px"><div class="ai-box-title">🤖 Shift AI Recommendation</div><div class="ai-box-text">ICU understaffed by 1. Call in float nurse (Preeti Menon, available). Predicted critical incidents: 2 in next 4 hours based on current acuity trends.</div></div>
+  </div>
+  <div class="panel"><div class="panel-header">Shift Schedule</div>
+    <div class="tbl-wrap" style="margin:0"><table>
+      <thead><tr><th>Nurse</th><th>Shift</th><th>Zone</th><th>Break Taken</th></tr></thead>
+      <tbody>
+        ${[['Sarah Johnson','08:00–14:00','ICU','Yes'],['Ritu Sharma','08:00–14:00','ICU','No'],['Anoop Nair','08:00–14:00','Ward B','Yes'],['Deepa Krishnan','08:00–14:00','ICU','No'],['Mehul Patel','08:00–14:00','Ward A','Yes'],['Sunanda Roy','08:00–14:00','Ward B','Yes'],['Priya Das','14:00–20:00','ICU','—'],['Kiran Bose','14:00–20:00','Ward A','—']].map(([n,s,z,b])=>`<tr><td>${n}</td><td>${s}</td><td>${z}</td><td>${b==='No'?'<span class="status-due">Pending</span>':b==='Yes'?'<span class="status-given">Done</span>':'<span class="text-sm">—</span>'}</td></tr>`).join('')}
+      </tbody>
+    </table></div>
+  </div>
+</div>`;
+
+SCREENS['charge-resources'] = ()=>`
+<div class="page-title">📦 Resource Allocation</div>
+<div class="col3">
+  ${[
+    {title:'Medical Equipment',icon:'🩺',items:[['Ventilators','8 total','6 in use','2 available'],['Infusion Pumps','24 total','19 in use','5 available'],['Cardiac Monitors','12 total','11 in use','1 available'],['Defibrillators','4 total','0 in use','4 available']]},
+    {title:'Medications Inventory',icon:'💊',items:[['Norepinephrine','Critical stock','8 vials','Reorder needed'],['Piperacillin-Tazo','Adequate','32 doses','OK'],['Insulin Glargine','Adequate','24 pens','OK'],['Furosemide 40mg','Low','6 vials','Reorder soon']]},
+    {title:'Consumables',icon:'📦',items:[['IV Sets','Critical low','18 units','Reorder needed'],['Gloves (L)','Adequate','200 pairs','OK'],['N95 Masks','Adequate','80 units','OK'],['Dressing Kits','Low','12 kits','Reorder soon']]},
+  ].map(s=>`<div class="panel"><div class="panel-header">${s.icon} ${s.title}</div>
+    ${s.items.map(([n,s2,qty,status])=>`<div style="padding:8px 0;border-bottom:1px solid var(--border)">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div style="font-weight:600;font-size:13px">${n}</div>
+        <span class="${status==='OK'?'badge-success stat-badge':status.includes('needed')?'badge-danger stat-badge':'badge-warning stat-badge'}">${status}</span>
+      </div>
+      <div class="text-sm">${s2} • ${qty}</div>
+    </div>`).join('')}
+  </div>`).join('')}
+</div>`;
+
+SCREENS['charge-reports'] = ()=>`
+<div class="page-title">📋 Reports</div>
+<div class="col2">
+  <div class="panel"><div class="panel-header">Daily Ward Summary</div>
+    <div class="metric-row"><span>Total Admissions Today</span><span class="font-bold">6</span></div>
+    <div class="metric-row"><span>Total Discharges Today</span><span class="font-bold">3</span></div>
+    <div class="metric-row"><span>Average NEWS2 Score</span><span class="font-bold" style="color:var(--warning)">4.1</span></div>
+    <div class="metric-row"><span>Medication Errors</span><span class="font-bold" style="color:var(--success)">0</span></div>
+    <div class="metric-row"><span>Near Miss Events</span><span class="font-bold" style="color:var(--warning)">2</span></div>
+    <div class="metric-row"><span>SLA Compliance</span><span class="font-bold" style="color:var(--success)">91%</span></div>
+    <div class="metric-row"><span>Patient Satisfaction Score</span><span class="font-bold" style="color:var(--success)">4.4/5</span></div>
+    <div class="btn-row mt8"><button class="btn btn-primary">Export PDF</button><button class="btn btn-outline">Send to Admin</button></div>
+  </div>
+  <div class="panel"><div class="panel-header">Weekly Trend</div>
+    <div class="bar-chart">
+      ${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map((d,i)=>{const v=[88,91,85,94,91,87,90][i];return`<div class="bar-col"><div class="bar-val">${v}%</div><div class="bar-fill" style="height:${v*0.6}px"></div><div class="bar-label">${d}</div></div>`}).join('')}
+    </div>
+    <div class="text-sm mt8">SLA Compliance % (7-day view)</div>
+  </div>
+</div>`;
+
+// ---- PHYSICIAN ----
+SCREENS['phys-dashboard'] = ()=>`
+<div class="page-title">📊 Clinical Dashboard</div>
+<div class="stat-grid" style="grid-template-columns:repeat(4,1fr)">
+  <div class="stat-card"><div class="stat-val" style="color:var(--danger)">4</div><div class="stat-label">Critical Patients</div><span class="stat-badge badge-danger">Immediate</span></div>
+  <div class="stat-card"><div class="stat-val" style="color:var(--warning)">6</div><div class="stat-label">Pending Reviews</div><span class="stat-badge badge-warning">Today</span></div>
+  <div class="stat-card"><div class="stat-val" style="color:var(--danger)">3</div><div class="stat-label">Active Escalations</div><span class="stat-badge badge-danger">Active</span></div>
+  <div class="stat-card"><div class="stat-val" style="color:var(--warning)">2</div><div class="stat-label">Sepsis Alerts</div><span class="stat-badge badge-ai">AI Detected</span></div>
+</div>
+<div class="col2">
+  <div>
+    <div class="section-title">AI Clinical Feed <span class="ai-tag">Live</span></div>
+    <div class="alert-item alert-danger"><div class="alert-icon">🤖</div><div><div class="alert-title">Early Sepsis Detected — Rahul Sharma ICU-204</div><div class="alert-sub">Lactate 4.2 • HR 118 • BP 88/54 • NEWS2=8 • Confidence: 94% — Sepsis-3 criteria met</div><div class="btn-row mt8"><button class="btn btn-danger btn-sm">Accept Protocol</button><button class="btn btn-outline btn-sm">Review</button></div></div></div>
+    <div class="alert-item alert-danger"><div class="alert-icon">🧠</div><div><div class="alert-title">Stroke Probability High — Anita Roy ICU-208</div><div class="alert-sub">NIHSS Score 14 • BP 168/98 • tPA window closed — Thrombectomy evaluation needed. Confidence: 88%</div></div></div>
+    <div class="alert-item alert-warning"><div class="alert-icon">💊</div><div><div class="alert-title">Medication Risk — Ramesh Gupta ICU-202</div><div class="alert-sub">Digoxin toxicity risk — Level 2.4 ng/mL (toxic range) • Renal function declining. Hold dose.</div></div></div>
+    <div class="section-title" style="margin-top:16px">Vital Trends — Last 6 Hours</div>
+    <div class="panel">
+      <div style="font-size:12px;font-weight:600;color:var(--text-sec);margin-bottom:8px">Blood Pressure Trend (avg. BP mmHg)</div>
+      <div class="bar-chart">
+        ${['06:00','07:00','08:00','09:00','10:00','11:00'].map((h,i)=>{const v=[105,102,98,94,92,88][i];return`<div class="bar-col"><div class="bar-val" style="color:${v<100?'var(--danger)':'var(--warning)'}">${v}</div><div class="bar-fill prog-fill-danger" style="height:${v*0.5}px"></div><div class="bar-label">${h}</div></div>`}).join('')}
+      </div>
+      <div class="text-sm mt8">Rahul Sharma — systolic deterioration trend</div>
+    </div>
+  </div>
+  <div>
+    <div class="section-title">My Patients Today</div>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>Patient</th><th>Room</th><th>NEWS2</th><th>Last Review</th><th>Action</th></tr></thead>
+      <tbody>
+        ${PATIENTS.filter(p=>p.physician==='Dr. Agarwal').map(p=>`<tr>
+          <td class="font-bold">${p.name}<br><span class="text-sm">${p.diagnosis}</span></td>
+          <td>${p.room}</td>
+          <td><span class="news2-score ${p.news2>=7?'news2-red':p.news2>=5?'news2-yellow':'news2-green'}">${p.news2}</span></td>
+          <td>09:05 AM</td>
+          <td><button class="btn btn-primary btn-sm">Review</button></td>
+        </tr>`).join('')}
+        ${PATIENTS.filter(p=>p.physician!=='Dr. Agarwal').slice(0,3).map(p=>`<tr>
+          <td class="font-bold">${p.name}<br><span class="text-sm">${p.diagnosis}</span></td>
+          <td>${p.room}</td>
+          <td><span class="news2-score ${p.news2>=7?'news2-red':p.news2>=5?'news2-yellow':'news2-green'}">${p.news2}</span></td>
+          <td>08:30 AM</td>
+          <td><button class="btn btn-primary btn-sm">Review</button></td>
+        </tr>`).join('')}
+      </tbody>
+    </table></div>
+  </div>
+</div>`;
+
+SCREENS['phys-review'] = ()=>`
+<div class="page-title">🩺 Patient Review — Rahul Sharma</div>
+<div style="display:grid;grid-template-columns:240px 1fr 260px;gap:16px">
+  <div class="panel" style="height:fit-content">
+    <div style="font-weight:700;font-size:16px;margin-bottom:4px">Rahul Sharma</div>
+    <div class="text-sm">52y • Male • ICU-204</div>
+    <div class="divider"></div>
+    <div class="metric-row" style="font-size:12px"><span>Diagnosis</span><span class="font-bold">Septic Shock</span></div>
+    <div class="metric-row" style="font-size:12px"><span>Admitted</span><span>May 24, 2026</span></div>
+    <div class="metric-row" style="font-size:12px"><span>LOS</span><span>3 Days</span></div>
+    <div class="metric-row" style="font-size:12px"><span>NEWS2</span><span class="font-bold" style="color:var(--danger)">8</span></div>
+    <div class="metric-row" style="font-size:12px"><span>SOFA Score</span><span class="font-bold" style="color:var(--danger)">11</span></div>
+    <div class="divider"></div>
+    <div style="font-size:12px;font-weight:600;margin-bottom:6px">Allergies</div>
+    <span class="tag tag-danger">Sulfa</span><span class="tag tag-danger">Contrast Dye</span>
+    <div style="font-size:12px;font-weight:600;margin:10px 0 6px">Comorbidities</div>
+    <span class="tag">T2DM</span><span class="tag">CKD Stage 2</span><span class="tag">HTN</span>
+  </div>
+  <div>
+    <div class="section-title">Clinical Timeline</div>
+    <div class="panel">
+      <ul class="timeline">
+        <li><div class="timeline-time">09:00 — Vitals</div>BP 88/54 | HR 118 | SpO2 91% | Temp 38.9°C | RR 24 — <span style="color:var(--danger);font-weight:600">Critical</span></li>
+        <li><div class="timeline-time">08:45 — Labs</div>WBC 18.4 K/μL | Lactate 4.2 mmol/L | Creatinine 2.1 | PCT 48.2 — Sepsis markers elevated</li>
+        <li><div class="timeline-time">08:30 — Medications</div>Piperacillin-Tazobactam 4.5g IV started | Norepinephrine 0.1 mcg/kg/min continued</li>
+        <li><div class="timeline-time">08:00 — Physician Note</div>Dr. Agarwal reviewed — Sepsis-3 confirmed. ICU upgrade discussed. Family meeting 14:00.</li>
+        <li><div class="timeline-time">07:30 — Nursing Note</div>Patient restless, GCS 7T. Vent settings adjusted. Bladder scan — no retention.</li>
+        <li><div class="timeline-time">06:00 — Blood Culture</div>Preliminary result: Gram-negative rods. Full sensitivity pending 24h.</li>
+        <li><div class="timeline-time">00:00 — Overnight</div>Hemodynamically stable overnight. No acute events. Urine output 22 mL/hr.</li>
+      </ul>
+    </div>
+  </div>
+  <div>
+    <div class="ai-box"><div class="ai-box-title">🤖 AI Clinical Explanation</div>
+      <div class="ai-box-text">
+        <b>Why risk increased:</b><br>
+        Lactate ↑ from 2.1 → 4.2 in 6h<br>
+        MAP trending ↓ despite vasopressors<br>
+        Creatinine ↑ 1.4 → 2.1 (AKI Stage 2)<br><br>
+        <b>Key Triggers:</b><br>
+        • GNB bacteremia — culture preliminary<br>
+        • Renal clearance reduced → drug accumulation risk<br><br>
+        <b>AI Recommendations:</b><br>
+        1. Consider escalating Norepinephrine<br>
+        2. Add Vasopressin if MAP &lt;60 persists<br>
+        3. Nephrology urgent consult<br>
+        4. Recheck lactate in 2 hours<br>
+        5. Consider stress ulcer prophylaxis<br><br>
+        <b>Confidence: 92%</b> | Based on 14,800 similar cases
+      </div>
+    </div>
+    <div class="btn-row mt8">
+      <button class="btn btn-primary btn-sm">Add Orders</button>
+      <button class="btn btn-danger btn-sm">Escalate ICU</button>
+      <button class="btn btn-ai btn-sm">AI Consult</button>
+    </div>
+  </div>
+</div>`;
+
+SCREENS['phys-orders'] = ()=>`
+<div class="page-title">📋 Orders</div>
+<div class="col2">
+  <div class="panel">
+    <div class="panel-header">New Order Entry</div>
+    <div class="form-row"><label>Patient</label><select><option>Rahul Sharma — ICU-204</option><option>Anita Roy — ICU-208</option><option>Ramesh Gupta — ICU-202</option></select></div>
+    <div class="form-row"><label>Order Type</label><select><option>Medication</option><option>Laboratory</option><option>Imaging</option><option>Consult</option><option>Procedure</option></select></div>
+    <div class="form-row"><label>Medication / Test</label><input type="text" value="Vasopressin 0.03 units/min IV"/></div>
+    <div class="col2" style="gap:8px">
+      <div class="form-row"><label>Dose</label><input value="0.03 units/min"/></div>
+      <div class="form-row"><label>Route</label><select><option>IV</option><option>PO</option><option>SC</option><option>IM</option></select></div>
+    </div>
+    <div class="col2" style="gap:8px">
+      <div class="form-row"><label>Frequency</label><select><option>Continuous</option><option>PRN</option><option>OD</option><option>BD</option></select></div>
+      <div class="form-row"><label>Priority</label><select><option>STAT</option><option>Urgent</option><option>Routine</option></select></div>
+    </div>
+    <div class="form-row"><label>Notes</label><textarea>Titrate to MAP > 65 mmHg. Monitor urine output hourly.</textarea></div>
+    <div class="btn-row"><button class="btn btn-primary">✅ Submit Order</button><button class="btn btn-outline">Save Draft</button></div>
+    <div class="ai-box" style="margin-top:12px"><div class="ai-box-title">🤖 AI Order Check</div><div class="ai-box-text">Vasopressin — appropriate for refractory septic shock. No allergy conflicts. Monitor: Na+ levels, ischemic events. Dose within guidelines. ✅ Safe to proceed.</div></div>
+  </div>
+  <div>
+    <div class="section-title">Active Orders — Rahul Sharma</div>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>Order</th><th>Type</th><th>Priority</th><th>Status</th><th>Ordered By</th></tr></thead>
+      <tbody>
+        ${[
+          ['Piperacillin-Tazobactam 4.5g q8h','Medication','STAT','Active','Dr. Agarwal'],
+          ['Norepinephrine 0.1 mcg/kg/min','Medication','STAT','Active','Dr. Agarwal'],
+          ['Repeat Lactate at 12:00','Laboratory','Urgent','Pending','Dr. Agarwal'],
+          ['Blood Culture x2','Laboratory','STAT','Resulted','Dr. Agarwal'],
+          ['Nephrology Consult','Consult','Urgent','Pending','Dr. Agarwal'],
+          ['Chest X-Ray','Imaging','Routine','Completed','Dr. Agarwal'],
+          ['Pantoprazole 40mg OD','Medication','Routine','Active','Dr. Agarwal'],
+          ['Heparin 5000u SC BD','Medication','Routine','Active','Dr. Agarwal'],
+        ].map(([o,t,p,s,b])=>`<tr><td class="font-bold">${o}</td><td>${t}</td><td><span class="${p==='STAT'?'risk-high':p==='Urgent'?'risk-med':'risk-low'}">${p}</span></td><td><span class="${s==='Active'?'status-given':s==='Pending'?'status-due':'badge-primary tag'}">${s}</span></td><td>${b}</td></tr>`).join('')}
+      </tbody>
+    </table></div>
+  </div>
+</div>`;
+
+SCREENS['phys-alerts'] = ()=>`
+<div class="page-title">🚨 Critical Alerts</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+  ${[
+    {type:'Sepsis',icon:'🦠',color:'danger',pt:'Rahul Sharma',room:'ICU-204',time:'08:38 AM',detail:'Sepsis-3 criteria met — Lactate 4.2, MAP<65, SOFA 11. Blood cultures positive GNB.',actions:['Accept Protocol','Escalate ICU','Add Orders']},
+    {type:'Stroke',icon:'🧠',color:'danger',pt:'Anita Roy',room:'ICU-208',time:'07:15 AM',detail:'NIHSS 14, BP 168/98. tPA administered. Thrombectomy evaluation in progress. Neuro consulted.',actions:['Review','Neurology Consult','Close']},
+    {type:'Digoxin Toxicity',icon:'💊',color:'warning',pt:'Ramesh Gupta',room:'ICU-202',time:'09:10 AM',detail:'Digoxin level 2.4 ng/mL (toxic >2.0). AKI — reduced clearance. Hold dose. Cardiology review.',actions:['Hold Medication','Cardiology Consult','Add Orders']},
+    {type:'Respiratory Failure',icon:'🫁',color:'danger',pt:'Anil Kumar',room:'ICU-206',time:'08:55 AM',detail:'SpO2 88% on 10L O2. COPD exacerbation. ABG pending. BiPAP initiated. Pulmonology consulted.',actions:['Escalate ICU','View ABG','Add Orders']},
+  ].map(a=>`<div class="panel" style="border-left:4px solid var(--${a.color})">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px">
+      <div style="display:flex;align-items:center;gap:8px">
+        <div style="font-size:24px">${a.icon}</div>
+        <div><div style="font-weight:800;font-size:15px;color:var(--${a.color})">${a.type} Alert</div><div style="font-weight:600;font-size:14px">${a.pt} • ${a.room}</div></div>
+      </div>
+      <div class="text-sm">${a.time}</div>
+    </div>
+    <div style="font-size:13px;color:var(--text);line-height:1.5;margin-bottom:12px">${a.detail}</div>
+    <div class="btn-row">
+      ${a.actions.map((ac,i)=>`<button class="btn ${i===0?'btn-danger':i===1?'btn-outline':'btn-primary'} btn-sm">${ac}</button>`).join('')}
+    </div>
+  </div>`).join('')}
+</div>`;
+
+SCREENS['phys-labs'] = ()=>`
+<div class="page-title">🧪 Lab Trends</div>
+<div class="col2">
+  <div class="panel"><div class="panel-header">Lactate Trend — Rahul Sharma (mmol/L)</div>
+    <div class="bar-chart">
+      ${['06:00','07:00','08:00','09:00','10:00','11:00'].map((h,i)=>{const v=[2.1,2.8,3.4,3.9,4.2,4.2][i];return`<div class="bar-col"><div class="bar-val" style="color:var(--danger)">${v}</div><div class="bar-fill prog-fill-danger" style="height:${v*15}px"></div><div class="bar-label">${h}</div></div>`}).join('')}
+    </div>
+    <div class="alert-item alert-danger" style="margin-top:8px"><div class="alert-icon">📈</div><div>Lactate above 4.0 — High risk of mortality. Immediate clinical review required.</div></div>
+  </div>
+  <div class="panel"><div class="panel-header">CBC / Metabolic Panel — Today</div>
+    <div class="tbl-wrap" style="margin:0"><table>
+      <thead><tr><th>Test</th><th>Value</th><th>Normal</th><th>Status</th></tr></thead>
+      <tbody>
+        ${[
+          ['WBC','18.4 K/μL','4–11','↑ High'],
+          ['Hemoglobin','9.2 g/dL','13–17','↓ Low'],
+          ['Platelets','88 K/μL','150–400','↓ Low'],
+          ['Creatinine','2.1 mg/dL','0.6–1.2','↑ High'],
+          ['BUN','42 mg/dL','7–20','↑ High'],
+          ['Sodium','131 mEq/L','136–145','↓ Low'],
+          ['Potassium','5.4 mEq/L','3.5–5.0','↑ High'],
+          ['Procalcitonin','48.2 ng/mL','<0.5','↑ Critical'],
+          ['CRP','284 mg/L','<10','↑ Critical'],
+          ['Lactate','4.2 mmol/L','<2.0','↑ Critical'],
+        ].map(([t,v,n,s])=>`<tr><td>${t}</td><td style="font-weight:600;color:${s.includes('High')||s.includes('Critical')?'var(--danger)':s.includes('Low')?'var(--warning)':'inherit'}">${v}</td><td class="text-sm">${n}</td><td style="font-size:11px;font-weight:700;color:${s.includes('Critical')?'var(--danger)':s.includes('High')?'var(--warning)':s.includes('Low')?'var(--warning)':'var(--success)'}">${s}</td></tr>`).join('')}
+      </tbody>
+    </table></div>
+  </div>
+</div>`;
+
+SCREENS['phys-ai'] = ()=>`
+<div class="page-title">🤖 AI Insights</div>
+<div class="col2">
+  <div>
+    ${[
+      {pt:'Rahul Sharma',insight:'Sepsis deterioration predicted in next 2h with 91% confidence. Vasopressin addition recommended. Current MAP trajectory leads to 60% mortality risk if untreated.',conf:91,action:'Escalate Protocol'},
+      {pt:'Anita Roy',insight:'Thrombectomy eligibility: 73% probability of good outcome based on NIHSS, time-to-treatment, and imaging markers. Recommend immediate neuroradiology consult.',conf:88,action:'Request Consult'},
+      {pt:'Ramesh Gupta',insight:'Digoxin toxicity + AKI — drug accumulation. Hold digoxin, initiate renal dose adjustment for all renally cleared medications. Dialysis probability: 38%.',conf:85,action:'Adjust Orders'},
+      {pt:'Anil Kumar',insight:'COPD exacerbation trending to Type-II respiratory failure. Intubation probability 62% in next 4h if BiPAP fails. Pre-emptive ICU transfer recommended.',conf:79,action:'ICU Transfer'},
+    ].map(a=>`<div class="ai-box" style="margin-bottom:12px">
+      <div class="ai-box-title">🤖 ${a.pt} — AI Clinical Insight</div>
+      <div class="ai-box-text">${a.insight}<br><br><b>Confidence: ${a.conf}%</b></div>
+      <div class="btn-row mt8"><button class="btn btn-ai btn-sm">${a.action}</button><button class="btn btn-outline btn-sm">Dismiss</button></div>
+    </div>`).join('')}
+  </div>
+  <div>
+    <div class="panel"><div class="panel-header">AI Model Performance Today</div>
+      <div class="metric-row"><span>Alerts Generated</span><span class="font-bold">14</span></div>
+      <div class="metric-row"><span>Physician Accepted</span><span class="font-bold" style="color:var(--success)">12 (86%)</span></div>
+      <div class="metric-row"><span>Overridden</span><span class="font-bold" style="color:var(--warning)">2 (14%)</span></div>
+      <div class="metric-row"><span>Alert Accuracy (30-day)</span><span class="font-bold" style="color:var(--success)">96.2%</span></div>
+      <div class="metric-row"><span>False Positive Rate</span><span class="font-bold" style="color:var(--success)">3.8%</span></div>
+      <div class="metric-row"><span>Model Version</span><span class="font-bold">NurseOS AI v3.4.1</span></div>
+    </div>
+    <div class="panel"><div class="panel-header">Risk Score Distribution</div>
+      <div class="bar-chart">
+        ${['Critical','High','Medium','Low'].map((l,i)=>{const v=[4,3,1,0][i];const c=['danger','warning','primary','success'][i];return`<div class="bar-col"><div class="bar-val" style="color:var(--${c})">${v}</div><div class="bar-fill" style="height:${v*20}px;background:var(--${c})"></div><div class="bar-label">${l}</div></div>`}).join('')}
+      </div>
+      <div class="text-sm mt8">Current inpatient risk distribution</div>
+    </div>
+  </div>
+</div>`;
+
+SCREENS['phys-escalations'] = ()=>`
+<div class="page-title">⚠️ Physician Escalations</div>
+<div class="tbl-wrap"><table>
+  <thead><tr><th>Patient</th><th>SBAR Snapshot</th><th>Escalated By</th><th>Status</th><th>SLA</th><th>Action</th></tr></thead>
+  <tbody>
+    ${[
+      ['Rahul Sharma','S: BP 88/54, A: septic shock progression','Sarah Johnson RN','Open','11 min left'],
+      ['Anita Roy','S: NIHSS 14, A: neuro deterioration risk','Ritu Sharma RN','Acknowledged','8 min left'],
+      ['Ramesh Gupta','S: Digoxin toxicity concern, A: AKI worsening','Anoop Nair RN','Open','6 min left'],
+    ].map(([p,sbar,by,st,sla])=>`<tr><td class="font-bold">${p}</td><td class="text-sm">${sbar}</td><td>${by}</td><td><span class="${st==='Open'?'status-overdue':'status-given'}">${st}</span></td><td>${sla}</td><td><div class="btn-row"><button class="btn btn-outline btn-sm">Review</button><button class="btn btn-primary btn-sm">Acknowledge</button></div></td></tr>`).join('')}
+  </tbody>
+</table></div>`;
+SCREENS['phys-messages'] = ()=>`
+<div class="page-title">💬 Physician Messages</div>
+<div class="col2" style="grid-template-columns:280px 1fr;height:calc(100vh - 160px)">
+  <div class="panel" style="overflow-y:auto;padding:0">
+    <div style="padding:14px;border-bottom:1px solid var(--border);font-weight:700;font-size:14px">Clinical Inbox</div>
+    ${[
+      {name:'Sarah Johnson (RN)',msg:'Rahul BP dropped to 88/54, requesting review',time:'09:12',avatar:'SJ'},
+      {name:'Pharmacist Rohan',msg:'Digoxin hold recommended for Ramesh',time:'08:58',avatar:'PR'},
+      {name:'Lab Team',msg:'Lactate 4.2 for Rahul Sharma',time:'08:41',avatar:'LT'},
+    ].map(m=>`<div class="msg-thread" data-name="${m.name}" data-avatar="${m.avatar}" style="padding:12px 14px;border-bottom:1px solid var(--border);cursor:pointer">
+      <div style="display:flex;gap:10px;align-items:flex-start"><div class="avatar" style="width:34px;height:34px;font-size:12px">${m.avatar}</div><div style="flex:1"><div style="display:flex;justify-content:space-between"><div style="font-weight:700;font-size:13px">${m.name}</div><div style="font-size:11px;color:var(--text-sec)">${m.time}</div></div><div style="font-size:12px;color:var(--text-sec)">${m.msg}</div></div></div>
+    </div>`).join('')}
+  </div>
+  <div class="panel" style="display:flex;flex-direction:column;padding:0">
+    <div style="padding:14px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px"><div class="avatar" style="width:36px;height:36px;font-size:13px">SJ</div><div><div style="font-weight:700;font-size:14px">Sarah Johnson (RN)</div><div class="text-sm">ICU Nurse • Online</div></div></div>
+    <div id="chatBody" style="flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px"><div style="align-self:flex-start;max-width:75%"><div style="background:var(--bg);border:1px solid var(--border);border-radius:12px 12px 12px 0;padding:10px 14px;font-size:13px">Doctor, Rahul is hypotensive and on norepinephrine. Please advise escalation.</div></div></div>
+    <div style="padding:12px 16px;border-top:1px solid var(--border);display:flex;gap:8px"><input id="chatInput" type="text" placeholder="Type a response…" style="flex:1;font-family:inherit;font-size:13px;border:1.5px solid var(--border);border-radius:8px;padding:8px 12px;outline:none"/><button class="btn btn-primary">Send ➤</button></div>
+  </div>
+</div>`;
+
+// ---- PHARMACIST ----
+SCREENS['pharma-queue'] = ()=>`
+<div class="page-title">💊 Medication Queue</div>
+<div class="tbl-wrap"><table>
+  <thead><tr><th>#</th><th>Patient</th><th>Medication</th><th>Dose</th><th>Risk Level</th><th>AI Recommendation</th><th>Status</th></tr></thead>
+  <tbody>
+    ${[
+      ['1','Rahul Sharma','Piperacillin-Tazobactam','4.5g IV q8h','High','Appropriate — continue, monitor renal dose','Active'],
+      ['2','Rahul Sharma','Norepinephrine','0.1 mcg/kg/min IV','Critical','Titrate — MAP target >65, avoid >0.25','Active'],
+      ['3','Priya Mehta','Amoxicillin','500mg PO TID','Critical','HOLD — PCN allergy documented. Switch to Azithromycin.','Hold'],
+      ['4','Ramesh Gupta','Digoxin','0.25mg PO OD','High','HOLD — level 2.4 ng/mL (toxic). Hold dose 48h.','Hold'],
+      ['5','Anil Kumar','Salbutamol Nebulization','2.5mg q4h','Medium','Appropriate — increase freq if SpO2 <90%','Active'],
+      ['6','Mohan Das','Insulin Glargine','20 units SC HS','Medium','Reduce to 16u — glucose 280 trending high on current dose','Review'],
+      ['7','Anita Roy','Aspirin','325mg PO OD','Medium','Appropriate — continue antiplatelet therapy','Active'],
+      ['8','Anita Roy','Atorvastatin','80mg PO OD','Low','Appropriate — high-intensity statin for stroke','Active'],
+      ['9','Kavita Shah','Ketorolac','30mg IV q6h','Medium','Max 5 days — day 2. Monitor renal function.','Active'],
+      ['10','Sunita Patel','Nitrofurantoin','100mg PO BD','Low','Appropriate — 7-day course, day 3','Active'],
+    ].map(([n,p,m,d,r,rec,s])=>`<tr>
+      <td class="text-sm">${n}</td>
+      <td class="font-bold">${p}</td>
+      <td>${m}</td>
+      <td>${d}</td>
+      <td><span class="${r==='Critical'||r==='High'?'risk-high':r==='Medium'?'risk-med':'risk-low'}">${r}</span></td>
+      <td style="font-size:12px;max-width:200px">${rec}</td>
+      <td><span class="${s==='Hold'?'status-overdue':s==='Review'?'status-due':'status-given'}">${s}</span></td>
+    </tr>`).join('')}
+  </tbody>
+</table></div>`;
+
+SCREENS['pharma-interact'] = ()=>`
+<div class="page-title">⚗️ Interaction Checks</div>
+<div class="col2">
+  ${[
+    {title:'Allergy Check',icon:'🚨',color:'danger',items:[{pt:'Priya Mehta',d:'Amoxicillin ordered',note:'PCN allergy → Cross-reaction risk. HOLD.',level:'Critical'},
+    {pt:'Rahul Sharma',d:'Sulfa group scanned',note:'Sulfa allergy → All sulfonamides cleared. Safe.',level:'Clear'}]},
+    {title:'Drug-Drug Interactions',icon:'⚗️',color:'warning',items:[{pt:'Ramesh Gupta',d:'Digoxin + Furosemide',note:'Hypokalemia risk → Digoxin toxicity. Monitor K+ daily.',level:'High'},
+    {pt:'Anita Roy',d:'Aspirin + Clopidogrel',note:'Dual antiplatelet — acceptable for stroke protocol. Monitor bleeding.',level:'Medium'}]},
+    {title:'Duplicate Therapy',icon:'🔁',color:'warning',items:[{pt:'Ramesh Gupta',d:'Pantoprazole + Omeprazole',note:'Both PPI — therapeutic duplication. Discontinue one.',level:'High'},
+    {pt:'Anil Kumar',d:'Salbutamol MDI + Nebulization',note:'Double bronchodilator — review with pulmonologist.',level:'Medium'}]},
+    {title:'Wrong Dose / Timing',icon:'⏰',color:'danger',items:[{pt:'Mohan Das',d:'Insulin Glargine 20u HS',note:'Consider dose reduction — glucose consistently >250. Adjust to 16u.',level:'Medium'},
+    {pt:'Kavita Shah',d:'Ketorolac 30mg IV q6h',note:'Day 2 of max 5 days. Review on day 5 — renal function borderline.',level:'Low'}]},
+  ].map(s=>`<div class="panel">
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px">
+      <div style="font-size:20px">${s.icon}</div>
+      <div class="panel-header" style="margin:0">${s.title}</div>
+    </div>
+    ${s.items.map(i=>`<div style="border-left:3px solid var(--${s.color});padding:10px 12px;border-radius:0 8px 8px 0;background:var(--bg);margin-bottom:8px">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div style="font-weight:700;font-size:13px">${i.pt}</div>
+        <span class="${i.level==='Critical'||i.level==='High'?'risk-high':i.level==='Medium'?'risk-med':'risk-low'}">${i.level}</span>
+      </div>
+      <div style="font-size:12px;font-weight:600;color:var(--text-sec);margin:2px 0">${i.d}</div>
+      <div style="font-size:12px;color:var(--text)">${i.note}</div>
+    </div>`).join('')}
+  </div>`).join('')}
+</div>`;
+
+SCREENS['pharma-highrisk'] = ()=>`
+<div class="page-title">⚠️ High Risk Drugs</div>
+<div class="col2">
+  ${[
+    {drug:'Insulin',icon:'💉',pts:[{n:'Mohan Das',dose:'20u Glargine HS',last:'08:00',glucose:'280 mg/dL',status:'Review needed'},
+    {n:'Rahul Sharma',dose:'Sliding scale q6h',last:'06:00',glucose:'210 mg/dL',status:'OK'}]},
+    {drug:'Potassium Chloride',icon:'⚗️',pts:[{n:'Ramesh Gupta',dose:'20 mEq IV over 2h',last:'07:00',level:'K+ 3.1 mEq/L',status:'Infusing'},
+    {n:'Anil Kumar',dose:'40 mEq PO OD',last:'08:00',level:'K+ 3.4 mEq/L',status:'Completed'}]},
+    {drug:'Narcotics (Morphine)',icon:'💊',pts:[{n:'Kavita Shah',dose:'2mg IV PRN q4h',last:'07:30',pain:'6/10',status:'Appropriate'},
+    {n:'Anita Roy',dose:'1mg IV PRN',last:'—',pain:'—',status:'On Hold'}]},
+    {drug:'Anticoagulants (Heparin)',icon:'🩸',pts:[{n:'Rahul Sharma',dose:'5000u SC BD',last:'08:00',ptt:'—',status:'Active'},
+    {n:'Anita Roy',dose:'HOLD — Stroke protocol',last:'—',ptt:'—',status:'On Hold'}]},
+  ].map(s=>`<div class="panel">
+    <div style="font-size:16px;font-weight:800;margin-bottom:12px;display:flex;align-items:center;gap:8px">${s.icon} ${s.drug} <span class="tag-danger tag">High Alert</span></div>
+    ${s.pts.map(p=>`<div style="border:1px solid var(--border);border-radius:8px;padding:10px;margin-bottom:8px">
+      <div style="font-weight:700;font-size:13px">${p.n}</div>
+      <div class="text-sm">${p.dose}</div>
+      <div style="display:flex;gap:12px;margin-top:6px;font-size:12px">
+        <span>Last: ${p.last}</span>
+        <span>${Object.values(p)[3]}</span>
+        <span class="${p.status.includes('needed')||p.status==='On Hold'?'status-due':'status-given'}">${p.status}</span>
+      </div>
+    </div>`).join('')}
+  </div>`).join('')}
+</div>`;
+
+SCREENS['pharma-overrides'] = ()=>`
+<div class="page-title">🔓 Overrides</div>
+<div class="tbl-wrap"><table>
+  <thead><tr><th>Pharmacist</th><th>Patient</th><th>Drug</th><th>Override Reason</th><th>Approver</th><th>Time</th><th>Status</th></tr></thead>
+  <tbody>
+    ${[
+      ['Rohan Patel','Rahul Sharma','Piperacillin (renal dose)','CrCl 28 — dose adjusted manually before AI update','Dr. Agarwal','08:15','Approved'],
+      ['Rohan Patel','Priya Mehta','Amoxicillin','Emergency use — allergy not in system yet','Dr. Joshi','07:30','Rejected'],
+      ['Anita Shah','Ramesh Gupta','Digoxin hold','Toxic level — overriding scheduled dose','Dr. Agarwal','09:10','Approved'],
+      ['Rohan Patel','Mohan Das','Insulin dose change','Glucose trend analysis — manual override AI suggestion','Dr. Verma','09:35','Pending'],
+    ].map(([ph,pt,d,r,ap,t,s])=>`<tr>
+      <td>${ph}</td><td class="font-bold">${pt}</td><td>${d}</td>
+      <td style="font-size:12px;max-width:180px">${r}</td><td>${ap}</td><td>${t}</td>
+      <td><span class="${s==='Approved'?'status-given':s==='Rejected'?'status-overdue':'status-due'}">${s}</span></td>
+    </tr>`).join('')}
+  </tbody>
+</table></div>`;
+
+SCREENS['pharma-analytics'] = ()=>`
+<div class="page-title">📊 Medication Analytics</div>
+<div class="col3">
+  <div class="panel"><div class="panel-header">Drug Usage Today</div>
+    ${[['Antibiotics','34 doses','↑12%'],['Vasopressors','8 active','→ Stable'],['Insulin','12 patients','↑4%'],['Analgesics','22 doses','↓8%'],['Anticoagulants','18 patients','→ Stable']].map(([d,u,t])=>`<div class="metric-row"><span>${d}</span><div style="text-align:right"><div style="font-weight:700;font-size:13px">${u}</div><div class="text-sm">${t}</div></div></div>`).join('')}
+  </div>
+  <div class="panel"><div class="panel-header">Errors Prevented (This Month)</div>
+    <div class="stat-val" style="font-size:36px;font-weight:800;color:var(--success);margin-bottom:4px">23</div>
+    <div class="text-sm">AI-detected medication errors prevented</div>
+    <div class="divider"></div>
+    ${[['Allergy conflicts','8'],['Duplicate therapy','6'],['Wrong dose','5'],['Timing issues','4']].map(([k,v])=>`<div class="metric-row"><span>${k}</span><span class="font-bold" style="color:var(--success)">${v}</span></div>`).join('')}
+  </div>
+  <div class="panel"><div class="panel-header">High Risk Drug Rate</div>
+    <div class="bar-chart">
+      ${['Week 1','Week 2','Week 3','Week 4'].map((w,i)=>{const v=[12,9,11,8][i];return`<div class="bar-col"><div class="bar-val">${v}%</div><div class="bar-fill prog-fill-warning" style="height:${v*5}px"></div><div class="bar-label">${w}</div></div>`}).join('')}
+    </div>
+    <div class="text-sm mt8">Override frequency — target &lt;5%</div>
+  </div>
+</div>`;
+
+SCREENS['pharma-reports'] = ()=>`
+<div class="page-title">📋 Pharmacist Reports</div>
+<div class="col2">
+  <div class="panel"><div class="panel-header">Monthly Summary</div>
+    ${[['Medication Reviews','342'],['Interactions Detected','47'],['Overrides Processed','28'],['Error Alerts Generated','89'],['Errors Prevented','23'],['Pharmacist Response Time','4.2 min avg'],['BCMA Compliance','96.8%'],['High Risk Drug Audits','41']].map(([k,v])=>`<div class="metric-row"><span>${k}</span><span class="font-bold">${v}</span></div>`).join('')}
+    <div class="btn-row mt8"><button class="btn btn-primary">Export PDF</button><button class="btn btn-outline">Email Report</button></div>
+  </div>
+  <div class="panel"><div class="panel-header">Monthly Error Prevention Trend</div>
+    <div class="bar-chart">
+      ${['Jan','Feb','Mar','Apr','May'].map((m,i)=>{const v=[18,21,19,25,23][i];return`<div class="bar-col"><div class="bar-val">${v}</div><div class="bar-fill prog-fill-success" style="height:${v*2.5}px"></div><div class="bar-label">${m}</div></div>`}).join('')}
+    </div>
+    <div class="text-sm mt8">Medication errors prevented per month</div>
+  </div>
+</div>`;
+
+// ---- PATIENT ----
+SCREENS['pt-careplan'] = ()=>`
+<div class="page-title">📋 My Care Plan</div>
+<div class="stat-grid" style="grid-template-columns:repeat(4,1fr)">
+  <div class="stat-card"><div style="font-size:20px">💊</div><div style="font-weight:700;margin:4px 0">Metformin 500mg</div><div class="text-sm">Next dose: 8:00 AM</div></div>
+  <div class="stat-card"><div style="font-size:20px">📅</div><div style="font-weight:700;margin:4px 0">June 3, 2026</div><div class="text-sm">Follow-up: Dr. Singh</div></div>
+  <div class="stat-card"><div style="font-size:20px">👨‍⚕️</div><div style="font-weight:700;margin:4px 0">Dr. R. Singh</div><div class="text-sm">Attending Physician</div></div>
+  <div class="stat-card"><div style="font-size:20px">📚</div><div style="font-weight:700;margin:4px 0">2 Pending</div><div class="text-sm">Education items</div></div>
+</div>
+<div class="col2">
+  <div class="panel"><div class="panel-header">My Care Goals</div>
+    ${[
+      {goal:'Blood glucose < 140 mg/dL',prog:62,st:'In Progress'},
+      {goal:'Blood pressure < 130/80 mmHg',prog:80,st:'On Track'},
+      {goal:'Complete antibiotic course (7 days)',prog:43,st:'Day 3 of 7'},
+      {goal:'Ambulate 3x daily',prog:100,st:'Achieved ✅'},
+      {goal:'Attend education session',prog:50,st:'1 of 2 complete'},
+    ].map(g=>`<div style="margin-bottom:14px">
+      <div style="display:flex;justify-content:space-between;margin-bottom:4px">
+        <div style="font-size:13px;font-weight:600">${g.goal}</div>
+        <div class="text-sm">${g.st}</div>
+      </div>
+      <div class="prog-bar"><div class="prog-fill ${g.prog===100?'prog-fill-success':g.prog>=60?'prog-fill-warning':'prog-fill-danger'}" style="width:${g.prog}%"></div></div>
+    </div>`).join('')}
+  </div>
+  <div class="panel"><div class="panel-header">Today's Schedule</div>
+    <ul class="timeline">
+      <li><div class="timeline-time">08:00 AM</div>Metformin 500mg — with breakfast</li>
+      <li><div class="timeline-time">09:30 AM</div>Nursing vitals check — BP, glucose, weight</li>
+      <li><div class="timeline-time">10:00 AM</div>Physician round — Dr. Singh</li>
+      <li><div class="timeline-time">11:00 AM</div>Diabetes education session (mandatory)</li>
+      <li><div class="timeline-time">12:00 PM</div>Nitrofurantoin 100mg — with lunch</li>
+      <li><div class="timeline-time">14:00 PM</div>Physiotherapy — ambulation exercises</li>
+      <li><div class="timeline-time">20:00 PM</div>Metformin 500mg — evening dose</li>
+    </ul>
+  </div>
+</div>`;
+
+SCREENS['pt-meds'] = ()=>`
+<div class="page-title">💊 My Medications</div>
+<div style="display:flex;flex-direction:column;gap:12px">
+  ${[
+    {name:'Metformin 500mg',dose:'500mg',timing:'Twice daily — 8AM & 8PM',purpose:'Controls blood sugar in Type 2 Diabetes',effects:'Nausea, stomach upset if taken without food',status:'Active'},
+    {name:'Nitrofurantoin 100mg',dose:'100mg',timing:'Twice daily — 8AM & 8PM (with food)',purpose:'Treats urinary tract infection',effects:'Nausea, headache, urine may turn dark yellow',status:'Active'},
+    {name:'Amlodipine 5mg',dose:'5mg',timing:'Once daily — morning',purpose:'Controls high blood pressure',effects:'Swelling in ankles, dizziness if rising quickly',status:'Active'},
+    {name:'Vitamin D3 60,000 IU',dose:'60,000 IU',timing:'Weekly — Sunday',purpose:'Vitamin D supplementation',effects:'None at prescribed dose',status:'Active'},
+  ].map(m=>`<div class="panel" style="display:flex;gap:16px;align-items:flex-start">
+    <div style="width:44px;height:44px;border-radius:12px;background:var(--primary-light);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0">💊</div>
+    <div style="flex:1">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div style="font-weight:700;font-size:15px">${m.name}</div>
+        <span class="status-given">${m.status}</span>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">
+        <div><div class="text-sm">Dose</div><div style="font-size:13px;font-weight:600">${m.dose}</div></div>
+        <div><div class="text-sm">Timing</div><div style="font-size:13px;font-weight:600">${m.timing}</div></div>
+        <div><div class="text-sm">Purpose</div><div style="font-size:13px">${m.purpose}</div></div>
+        <div><div class="text-sm">Side Effects</div><div style="font-size:13px">${m.effects}</div></div>
+      </div>
+    </div>
+  </div>`).join('')}
+</div>`;
+
+SCREENS['pt-appointments'] = ()=>`
+<div class="page-title">📅 Appointments</div>
+<div class="col2">
+  <div class="panel"><div class="panel-header">Upcoming Appointments</div>
+    ${[
+      {date:'June 3, 2026',time:'10:30 AM',doc:'Dr. R. Singh',type:'Follow-up OPD',loc:'OPD Block B, Room 14'},
+      {date:'June 10, 2026',time:'9:00 AM',doc:'Dr. Patel (Endocrinology)',type:'Diabetes Review',loc:'Endocrinology Clinic'},
+      {date:'June 17, 2026',time:'11:00 AM',doc:'Lab',type:'Fasting Blood Sugar + HbA1c',loc:'Pathology Lab, Ground Floor'},
+    ].map(a=>`<div style="border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:10px">
+      <div style="display:flex;gap:12px;align-items:flex-start">
+        <div style="background:var(--primary-light);border-radius:10px;padding:8px 12px;text-align:center;flex-shrink:0">
+          <div style="font-size:20px;font-weight:800;color:var(--primary)">${a.date.split(' ')[1].replace(',','')}</div>
+          <div style="font-size:11px;color:var(--text-sec)">${a.date.split(' ')[0]} ${a.date.split(' ')[2]}</div>
+        </div>
+        <div>
+          <div style="font-weight:700;font-size:14px">${a.type}</div>
+          <div class="text-sm">⏰ ${a.time} • ${a.doc}</div>
+          <div class="text-sm">📍 ${a.loc}</div>
+        </div>
+      </div>
+    </div>`).join('')}
+  </div>
+  <div class="panel"><div class="panel-header">Past Visits</div>
+    <div class="tbl-wrap" style="margin:0"><table>
+      <thead><tr><th>Date</th><th>Type</th><th>Doctor</th><th>Summary</th></tr></thead>
+      <tbody>
+        ${[
+          ['May 24','Admission','Dr. Singh','UTI — admitted, IV antibiotics started'],
+          ['May 20','OPD','Dr. Singh','Follow-up hypertension — dose adjusted'],
+          ['May 10','Lab','Lab','HbA1c 7.8%, FBS 168'],
+          ['April 28','OPD','Dr. Patel','Diabetes review — metformin continued'],
+        ].map(([d,t,doc,s])=>`<tr><td>${d}</td><td>${t}</td><td>${doc}</td><td class="text-sm">${s}</td></tr>`).join('')}
+      </tbody>
+    </table></div>
+  </div>
+</div>`;
+
+SCREENS['pt-education'] = ()=>`
+<div class="page-title">📚 Patient Education</div>
+<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px">
+  ${[
+    {title:'Understanding Type 2 Diabetes',icon:'🩺',status:'Completed',dur:'15 min',lang:'English',desc:'Learn how diabetes affects your body and how to manage blood sugar effectively.'},
+    {title:'Medication Adherence Tips',icon:'💊',status:'Pending',dur:'10 min',lang:'English',desc:'Why taking your medications as prescribed is crucial to recovery and long-term health.'},
+    {title:'Diet for UTI Prevention',icon:'🥗',status:'Completed',dur:'12 min',lang:'Hindi',desc:'Foods to eat and avoid to prevent urinary tract infections from recurring.'},
+    {title:'Blood Pressure Monitoring at Home',icon:'❤️',status:'Pending',dur:'8 min',lang:'English',desc:'Step-by-step guide to measuring and recording your blood pressure correctly.'},
+  ].map(e=>`<div class="panel">
+    <div style="font-size:32px;margin-bottom:8px">${e.icon}</div>
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px">
+      <div style="font-weight:700;font-size:14px">${e.title}</div>
+      <span class="${e.status==='Completed'?'status-given':'status-due'}">${e.status}</span>
+    </div>
+    <div class="text-sm" style="margin-bottom:8px">${e.desc}</div>
+    <div class="text-sm">⏱ ${e.dur} • 🌐 ${e.lang}</div>
+    <div class="btn-row mt8">
+      <button class="btn btn-primary btn-sm">${e.status==='Completed'?'Review Again':'Start Now'}</button>
+    </div>
+  </div>`).join('')}
+</div>`;
+
+SCREENS['pt-messages'] = ()=>`
+<div class="page-title">💬 My Care Team Messages</div>
+<div class="col2" style="grid-template-columns:280px 1fr;height:calc(100vh - 160px)">
+  <div class="panel" style="overflow-y:auto;padding:0">
+    <div style="padding:14px;border-bottom:1px solid var(--border);font-weight:700;font-size:14px">Inbox</div>
+    ${[
+      {name:'Dr. R. Singh',msg:'Your follow-up is scheduled for Monday.',time:'09:20',avatar:'DS'},
+      {name:'Nurse Sarah',msg:'Please complete your discharge education module.',time:'08:44',avatar:'NS'},
+      {name:'Pharmacist Rohan',msg:'Take Nitrofurantoin after meals.',time:'07:55',avatar:'PR'},
+    ].map(m=>`<div class="msg-thread" data-name="${m.name}" data-avatar="${m.avatar}" style="padding:12px 14px;border-bottom:1px solid var(--border);cursor:pointer">
+      <div style="display:flex;gap:10px"><div class="avatar" style="width:34px;height:34px;font-size:12px">${m.avatar}</div><div style="flex:1"><div style="display:flex;justify-content:space-between"><div style="font-weight:700;font-size:13px">${m.name}</div><div style="font-size:11px;color:var(--text-sec)">${m.time}</div></div><div style="font-size:12px;color:var(--text-sec)">${m.msg}</div></div></div>
+    </div>`).join('')}
+  </div>
+  <div class="panel" style="display:flex;flex-direction:column;padding:0">
+    <div style="padding:14px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px"><div class="avatar" style="width:36px;height:36px;font-size:13px">DS</div><div><div style="font-weight:700;font-size:14px">Dr. R. Singh</div><div class="text-sm">Your attending doctor</div></div></div>
+    <div id="chatBody" style="flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px"><div style="align-self:flex-start;max-width:75%"><div style="background:var(--bg);border:1px solid var(--border);border-radius:12px 12px 12px 0;padding:10px 14px;font-size:13px">Your vitals are improving. Continue hydration and medicines.</div></div></div>
+    <div style="padding:12px 16px;border-top:1px solid var(--border);display:flex;gap:8px"><input id="chatInput" type="text" placeholder="Type your question…" style="flex:1;font-family:inherit;font-size:13px;border:1.5px solid var(--border);border-radius:8px;padding:8px 12px;outline:none"/><button class="btn btn-primary">Send ➤</button></div>
+  </div>
+</div>`;
+SCREENS['pt-reports'] = ()=>`
+<div class="page-title">📊 My Reports</div>
+<div class="col2">
+  <div class="panel"><div class="panel-header">Available Reports</div>
+    ${[
+      {name:'Discharge Summary',date:'Pending — discharge not complete',icon:'📄'},
+      {name:'Lab Results — May 24',date:'Available',icon:'🧪'},
+      {name:'Vitals Chart — May 24–27',date:'Available',icon:'❤️'},
+      {name:'Medication List',date:'Updated May 27',icon:'💊'},
+    ].map(r=>`<div style="display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--border)">
+      <div style="font-size:28px">${r.icon}</div>
+      <div style="flex:1"><div style="font-weight:600;font-size:13px">${r.name}</div><div class="text-sm">${r.date}</div></div>
+      <button class="btn btn-outline btn-sm">${r.date==='Available'||r.date.includes('Updated')?'Download':'Pending'}</button>
+    </div>`).join('')}
+  </div>
+  <div class="panel"><div class="panel-header">Glucose Trend</div>
+    <div class="bar-chart">
+      ${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map((d,i)=>{const v=[285,268,252,240,230,218,280][i];return`<div class="bar-col"><div class="bar-val" style="font-size:10px">${v}</div><div class="bar-fill ${v>250?'prog-fill-danger':'prog-fill-warning'}" style="height:${v*0.2}px"></div><div class="bar-label">${d}</div></div>`}).join('')}
+    </div>
+    <div class="text-sm mt8">Blood Glucose (mg/dL) — 7 day trend</div>
+  </div>
+</div>`;
+
+SCREENS['pt-discharge'] = ()=>`
+<div class="page-title">🚪 Discharge Plan</div>
+<div class="col2">
+  <div class="panel"><div class="panel-header">Discharge Checklist</div>
+    <div class="checklist-item"><span class="chk-icon">✅</span> Physician discharge order signed — Dr. Singh</div>
+    <div class="checklist-item"><span class="chk-icon">✅</span> Medications explained by pharmacist</div>
+    <div class="checklist-item"><span class="chk-icon">✅</span> Follow-up appointment booked — June 3</div>
+    <div class="checklist-item"><span class="chk-icon">✅</span> Discharge summary generated</div>
+    <div class="checklist-item"><span class="chk-icon">❌</span> Teach-back assessment — pending educator visit</div>
+    <div class="checklist-item"><span class="chk-icon">❌</span> Transport arranged</div>
+    <div class="checklist-item"><span class="chk-icon">✅</span> Insurance pre-authorization complete</div>
+    <div class="checklist-item"><span class="chk-icon">✅</span> Prescription handout provided</div>
+  </div>
+  <div class="panel"><div class="panel-header">Discharge Instructions</div>
+    <div style="font-size:13px;line-height:1.8;color:var(--text)">
+      <p><b>Dear Sunita Patel,</b></p><br>
+      <p>You are being discharged from City Hospital on <b>May 27, 2026</b>. Please follow these instructions carefully:</p><br>
+      <p><b>Medications:</b><br>• Nitrofurantoin 100mg — continue for 4 more days<br>• Metformin 500mg — twice daily with meals<br>• Amlodipine 5mg — once daily in the morning</p><br>
+      <p><b>Diet:</b> Drink 8–10 glasses of water daily. Avoid sugary foods and drinks. Take all medications with food.</p><br>
+      <p><b>Activity:</b> Light walking encouraged. Avoid strenuous activity for 1 week.</p><br>
+      <p><b>Warning signs — Return immediately if:</b><br>• Fever above 38.5°C<br>• Burning urination returns<br>• Blood in urine</p><br>
+      <p><b>Follow-up:</b> Dr. R. Singh — June 3, 2026, 10:30 AM — OPD Block B Room 14</p>
+    </div>
+    <div class="divider"></div>
+    <div style="font-weight:700;font-size:13px;margin-bottom:8px">My Questions for the Doctor</div>
+    <div class="form-row"><textarea placeholder="Write questions you'd like to ask before leaving..." style="min-height:60px"></textarea></div>
+    <div class="btn-row"><button class="btn btn-outline btn-sm">Save Questions</button></div>
+    <div class="btn-row mt8"><button class="btn btn-primary">Download PDF</button><button class="btn btn-outline">Email to Me</button></div>
+  </div>
+</div>`;
+
+// ---- EDUCATOR ----
+SCREENS['edu-queue'] = ()=>`
+<div class="page-title">📋 Education Queue</div>
+<div class="tbl-wrap"><table>
+  <thead><tr><th>Patient</th><th>Room</th><th>Education Topic</th><th>Language</th><th>Priority</th><th>Status</th><th>Assigned To</th></tr></thead>
+  <tbody>
+    ${[
+      ['Sunita Patel','W-310','Diabetes & Medication Adherence','Hindi','High','Pending','Meera Shah'],
+      ['Priya Mehta','W-301','Pneumonia Care at Home','English','Medium','In Progress','Meera Shah'],
+      ['Mohan Das','W-312','Insulin Self-Administration','English','High','Pending','Rohan Nair'],
+      ['Ramesh Gupta','ICU-202','CHF Diet & Fluid Restriction','Gujarati','High','Pending','Meera Shah'],
+      ['Kavita Shah','W-305','Post-op Wound Care','English','Medium','Completed','Rohan Nair'],
+      ['Anil Kumar','ICU-206','COPD Inhaler Technique','Hindi','Medium','Pending','Rohan Nair'],
+    ].map(([p,r,t,l,pr,s,a])=>`<tr>
+      <td class="font-bold">${p}</td><td>${r}</td><td>${t}</td><td>${l}</td>
+      <td><span class="${pr==='High'?'risk-high':'risk-med'}">${pr}</span></td>
+      <td><span class="${s==='Completed'?'status-given':s==='In Progress'?'status-due':'status-overdue'}">${s}</span></td>
+      <td>${a}</td>
+    </tr>`).join('')}
+  </tbody>
+</table></div>`;
+
+SCREENS['edu-discharge'] = ()=>`
+<div class="page-title">🚪 Discharge Education</div>
+<div class="col2">
+  <div class="panel"><div class="panel-header">Pre-Discharge Patients</div>
+    ${[
+      {n:'Sunita Patel',r:'W-310',d:'May 27',edu:'Diabetes, Medications',tb:'Pending'},
+      {n:'Kavita Shah',r:'W-305',d:'May 28',edu:'Wound care, Activity restrictions',tb:'Completed'},
+      {n:'Priya Mehta',r:'W-301',d:'June 1',edu:'Antibiotic course, Rest',tb:'Pending'},
+    ].map(p=>`<div style="border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:10px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+        <div style="font-weight:700;font-size:14px">${p.n} — ${p.r}</div>
+        <div class="text-sm">Discharge: ${p.d}</div>
+      </div>
+      <div class="text-sm">📚 Topics: ${p.edu}</div>
+      <div style="display:flex;align-items:center;gap:8px;margin-top:6px">
+        <span class="text-sm">Teach-back:</span>
+        <span class="${p.tb==='Completed'?'status-given':'status-due'}">${p.tb}</span>
+        <button class="btn btn-primary btn-sm" style="margin-left:auto">Start Session</button>
+      </div>
+    </div>`).join('')}
+  </div>
+  <div class="panel"><div class="panel-header">Session Notes — Sunita Patel</div>
+    <div class="form-row"><label>Session Date & Time</label><input value="May 27, 2026 — 11:00 AM"/></div>
+    <div class="form-row"><label>Topics Covered</label><textarea>1. What is Type 2 Diabetes and how it affects the body
+2. Importance of Metformin — dose, timing, side effects
+3. Signs of low blood sugar (hypoglycemia)
+4. Diet: avoid refined carbohydrates, eat fiber-rich foods
+5. When to call doctor — fever, vomiting, glucose >300</textarea></div>
+    <div class="form-row"><label>Patient Understanding (1–5)</label><input value="4 — Patient demonstrated good understanding of medication timing"/></div>
+    <div class="btn-row"><button class="btn btn-primary">Save Session</button><button class="btn btn-outline">Schedule Follow-up</button></div>
+  </div>
+</div>`;
+
+SCREENS['edu-templates'] = ()=>`
+<div class="page-title">📝 Education Templates</div>
+<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px">
+  ${[
+    {title:'Diabetes Management',langs:['English','Hindi','Gujarati'],pages:8,last:'May 20'},
+    {title:'Heart Failure — Diet & Fluids',langs:['English','Hindi'],pages:6,last:'May 15'},
+    {title:'Stroke Recovery & Prevention',langs:['English','Tamil'],pages:10,last:'April 30'},
+    {title:'COPD Inhaler Technique',langs:['English','Hindi'],pages:5,last:'May 10'},
+    {title:'Post-Surgical Wound Care',langs:['English'],pages:4,last:'May 22'},
+    {title:'Antibiotic Adherence',langs:['English','Hindi','Bengali'],pages:3,last:'May 18'},
+  ].map(t=>`<div class="panel">
+    <div style="font-weight:700;font-size:14px;margin-bottom:6px">${t.title}</div>
+    <div class="text-sm">Languages: ${t.langs.join(', ')}</div>
+    <div class="text-sm">Pages: ${t.pages} • Updated: ${t.last}</div>
+    <div class="btn-row mt8"><button class="btn btn-outline btn-sm">Preview</button><button class="btn btn-primary btn-sm">Use</button></div>
+  </div>`).join('')}
+</div>`;
+
+SCREENS['edu-teachback'] = ()=>`
+<div class="page-title">🎓 Teach-back Assessment</div>
+<div class="col2">
+  <div class="panel"><div class="panel-header">Teach-back Results</div>
+    <div class="tbl-wrap" style="margin:0"><table>
+      <thead><tr><th>Patient</th><th>Topic</th><th>Score</th><th>Understanding</th><th>Date</th></tr></thead>
+      <tbody>
+        ${[
+          ['Kavita Shah','Post-op Wound Care','5/5','Excellent','May 26'],
+          ['Priya Mehta','Antibiotic Use','4/5','Good','May 25'],
+          ['Sunita Patel','Diabetes Basics','3/5','Moderate — re-educate','Today'],
+          ['Mohan Das','Insulin Self-Admin','2/5','Poor — needs repeat','Pending'],
+        ].map(([p,t,s,u,d])=>`<tr><td class="font-bold">${p}</td><td>${t}</td><td style="font-weight:700;color:${s.startsWith('5')?'var(--success)':s.startsWith('4')?'var(--warning)':'var(--danger)'}">${s}</td><td style="font-size:12px">${u}</td><td>${d}</td></tr>`).join('')}
+      </tbody>
+    </table></div>
+  </div>
+  <div class="panel"><div class="panel-header">Conduct Teach-back — Sunita Patel</div>
+    <div class="form-row"><label>Question 1: When should you take Metformin?</label><textarea placeholder="Record patient answer…" style="min-height:60px">Patient answered: "With my meals, morning and night"</textarea></div>
+    <div class="form-row"><label>Question 2: What is a sign of low blood sugar?</label><textarea placeholder="Record patient answer…" style="min-height:60px">Patient answered: "Feeling shaky and sweaty"</textarea></div>
+    <div class="form-row"><label>Question 3: When should you call the doctor?</label><textarea placeholder="Record patient answer…" style="min-height:60px">Patient answered: "If I have fever or my sugar is very high"</textarea></div>
+    <div class="form-row"><label>Overall Understanding Score (1–5)</label><select><option>5 — Excellent</option><option>4 — Good</option><option selected>3 — Moderate</option><option>2 — Poor</option><option>1 — No understanding</option></select></div>
+    <div class="btn-row"><button class="btn btn-primary">Save Assessment</button></div>
+  </div>
+</div>`;
+
+SCREENS['edu-language'] = ()=>`
+<div class="page-title">🌐 Language Management</div>
+<div class="col2">
+  <div class="panel"><div class="panel-header">Supported Languages</div>
+    <div class="tbl-wrap" style="margin:0"><table>
+      <thead><tr><th>Language</th><th>Templates Available</th><th>Patients</th><th>Interpreter Available</th></tr></thead>
+      <tbody>
+        ${[['English',18,12,'✅ Always'],['Hindi',12,8,'✅ On-call'],['Gujarati',6,4,'⏳ Next shift'],['Tamil',4,2,'✅ On-call'],['Bengali',3,2,'❌ Not available'],['Marathi',5,3,'✅ On-call']].map(([l,t,p,i])=>`<tr><td class="font-bold">${l}</td><td>${t}</td><td>${p}</td><td>${i}</td></tr>`).join('')}
+      </tbody>
+    </table></div>
+  </div>
+  <div class="panel"><div class="panel-header">Interpreter Requests Today</div>
+    ${[{pt:'Ramesh Gupta',lang:'Gujarati',time:'14:00',status:'Scheduled'},{pt:'Anil Kumar',lang:'Hindi',time:'11:00',status:'Completed'},{pt:'Unknown Patient',lang:'Tamil',time:'ASAP',status:'Pending'}].map(r=>`<div style="padding:10px 0;border-bottom:1px solid var(--border)">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div><div style="font-weight:600;font-size:13px">${r.pt} — ${r.lang}</div><div class="text-sm">Time: ${r.time}</div></div>
+        <span class="${r.status==='Completed'?'status-given':r.status==='Scheduled'?'status-due':'status-overdue'}">${r.status}</span>
+      </div>
+    </div>`).join('')}
+  </div>
+</div>`;
+
+SCREENS['edu-reports'] = ()=>`
+<div class="page-title">📊 Education Reports</div>
+<div class="col2">
+  <div class="panel"><div class="panel-header">Monthly Education Summary</div>
+    ${[['Sessions Conducted','48'],['Teach-back Completed','41'],['Average Score','4.1/5'],['Patients Needing Repeat','7'],['Languages Used','4'],['Discharge Education Rate','89%']].map(([k,v])=>`<div class="metric-row"><span>${k}</span><span class="font-bold">${v}</span></div>`).join('')}
+    <div class="btn-row mt8"><button class="btn btn-primary">Export PDF</button></div>
+  </div>
+  <div class="panel"><div class="panel-header">Education Completion Trend</div>
+    <div class="bar-chart">
+      ${['Jan','Feb','Mar','Apr','May'].map((m,i)=>{const v=[78,82,85,87,89][i];return`<div class="bar-col"><div class="bar-val">${v}%</div><div class="bar-fill prog-fill-success" style="height:${v*0.5}px"></div><div class="bar-label">${m}</div></div>`}).join('')}
+    </div>
+    <div class="text-sm mt8">Discharge education completion rate</div>
+  </div>
+</div>`;
+
+// ---- QUALITY ----
+SCREENS['qual-audit'] = ()=>`
+<div class="page-title">📊 Audit Dashboard</div>
+<div class="stat-grid" style="grid-template-columns:repeat(4,1fr)">
+  <div class="stat-card"><div class="stat-val" style="color:var(--success)">87%</div><div class="stat-label">Documentation Completion</div><span class="stat-badge badge-success">Above Target 85%</span></div>
+  <div class="stat-card"><div class="stat-val" style="color:var(--success)">94%</div><div class="stat-label">Alert Response SLA</div><span class="stat-badge badge-success">Target: 90%</span></div>
+  <div class="stat-card"><div class="stat-val" style="color:var(--success)">23</div><div class="stat-label">Medication Errors Prevented</div><span class="stat-badge badge-ai">AI-Detected</span></div>
+  <div class="stat-card"><div class="stat-val" style="color:var(--warning)">8%</div><div class="stat-label">Override Frequency</div><span class="stat-badge badge-warning">Target: &lt;5%</span></div>
+</div>
+<div class="section-title">Audit Activity Log</div>
+<div class="tbl-wrap"><table>
+  <thead><tr><th>User</th><th>Role</th><th>AI Decision</th><th>Action Taken</th><th>Outcome</th><th>Timestamp</th></tr></thead>
+  <tbody>
+    ${[
+      ['Sarah Johnson','Staff Nurse','Allergy alert — Amoxicillin','Held medication, called physician','Prevented adverse event','09:05 May 27'],
+      ['Dr. Agarwal','Physician','Sepsis protocol triggered','Accepted — added vasopressors','Patient stabilizing','08:42 May 27'],
+      ['Rohan Patel','Pharmacist','Digoxin toxicity alert','Overrode scheduled dose','Appropriate — level 2.4','09:10 May 27'],
+      ['Ritu Sharma','Staff Nurse','NEWS2=7 alert','Escalated to physician','Physician responded in 4 min','07:55 May 27'],
+      ['Dr. Verma','Physician','Duplicate PPI alert','Discontinued Omeprazole','Duplication resolved','08:30 May 27'],
+      ['Meera Shah','Educator','Teach-back incomplete flag','Scheduled session for 11:00','Pending completion','09:30 May 27'],
+      ['Anoop Nair','Staff Nurse','Fall risk alert','Added bed rails + falls slip','Protocol followed','08:15 May 27'],
+      ['Dr. Joshi','Physician','Antibiotic allergy conflict','Rejected AI — reviewed manually','Risk accepted with monitoring','07:45 May 27'],
+      ['Admin System','System','SLA breach detected — Task delay','Auto-escalated to charge nurse','Charge notified','07:00 May 27'],
+      ['Sarah Johnson','Staff Nurse','Glucose critical alert','Administered correction dose insulin','Glucose trending down','09:35 May 27'],
+    ].map(([u,r,ai,a,o,t])=>`<tr>
+      <td class="font-bold">${u}</td><td>${r}</td>
+      <td style="font-size:12px;color:var(--ai);font-weight:600">${ai}</td>
+      <td style="font-size:12px">${a}</td><td style="font-size:12px">${o}</td>
+      <td class="text-sm">${t}</td>
+    </tr>`).join('')}
+  </tbody>
+</table></div>`;
+
+SCREENS['qual-trails'] = ()=>`
+<div class="page-title">🤖 AI Decision Trails</div>
+<div style="display:flex;flex-direction:column;gap:14px">
+  ${[
+    {rule:'Sepsis-3 Detection',pt:'Rahul Sharma ICU-204',conf:94,path:'Lactate>4 + MAP<65 + SOFA>11 → Sepsis criteria met',nurse:'Sarah Johnson',action:'Accepted',override:null,time:'08:38'},
+    {rule:'Drug-Allergy Conflict',pt:'Priya Mehta W-301',conf:99,path:'Amoxicillin in order → Penicillin allergy in profile → Cross-reactivity 85%',nurse:'Sarah Johnson',action:'Accepted',override:null,time:'09:05'},
+    {rule:'Digoxin Toxicity Risk',pt:'Ramesh Gupta ICU-202',conf:87,path:'Digoxin level 2.4 + AKI → Reduced clearance → Toxic accumulation',nurse:'Ritu Sharma',action:'Overridden',override:'Physician ordered continuation for 12h — clinical judgment',time:'09:10'},
+    {rule:'Fall Risk Prediction',pt:'Anita Roy ICU-208',conf:82,path:'Age>60 + Stroke + GCS<10 + Sedation → High fall risk score 18/25',nurse:'Anoop Nair',action:'Accepted',override:null,time:'08:15'},
+  ].map(t=>`<div class="panel">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px">
+      <div><div style="font-weight:700;font-size:14px;color:var(--ai)">Rule: ${t.rule}</div><div class="text-sm">${t.pt} • ${t.time} AM</div></div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <div style="font-size:12px;font-weight:700;background:#EDE9FE;color:var(--ai);padding:3px 10px;border-radius:20px">Confidence: ${t.conf}%</div>
+        <span class="${t.action==='Accepted'?'status-given':'status-overdue'}">${t.action}</span>
+      </div>
+    </div>
+    <div style="background:var(--bg);border-radius:8px;padding:10px;font-size:12px;font-family:monospace;color:var(--text-sec);margin-bottom:8px">📊 Graph Path: ${t.path}</div>
+    <div class="text-sm">👩‍⚕️ Nurse Review: ${t.nurse} ${t.action==='Accepted'?'✅ Accepted AI recommendation':'⚠️ Overrode recommendation'}</div>
+    ${t.override?`<div class="text-sm" style="color:var(--warning);margin-top:4px">Override reason: ${t.override}</div>`:''}
+  </div>`).join('')}
+</div>`;
+
+SCREENS['qual-compliance'] = ()=>`
+<div class="page-title">✅ Compliance Reports</div>
+<div class="col2">
+  <div class="panel"><div class="panel-header">NABH Compliance Indicators</div>
+    ${[
+      ['Medication Administration Accuracy','97.2%','Target >95%','✅'],
+      ['Documentation Timeliness','88.4%','Target >90%','⚠️'],
+      ['Hand Hygiene Compliance','92.0%','Target >90%','✅'],
+      ['Incident Reporting Rate','100%','Target >95%','✅'],
+      ['Patient Identification Protocol','99.1%','Target >99%','✅'],
+      ['Informed Consent Documentation','94.2%','Target >95%','⚠️'],
+      ['Fall Prevention Protocol','96.8%','Target >95%','✅'],
+      ['Pressure Ulcer Prevention','91.3%','Target >90%','✅'],
+    ].map(([k,v,t,s])=>`<div class="metric-row"><span style="font-size:12px">${k}</span><div style="text-align:right"><div style="font-weight:700;color:${s==='✅'?'var(--success)':'var(--warning)'}">${v} ${s}</div><div class="text-sm">${t}</div></div></div>`).join('')}
+  </div>
+  <div class="panel"><div class="panel-header">JCI Standards Adherence</div>
+    ${[
+      ['IPSG-1: Patient Identification','✅ 99.1%'],
+      ['IPSG-2: Effective Communication','⚠️ 87.3%'],
+      ['IPSG-3: High Alert Medications','✅ 96.2%'],
+      ['IPSG-4: Safe Surgery','✅ 100%'],
+      ['IPSG-5: Infection Prevention','✅ 92.0%'],
+      ['IPSG-6: Fall Prevention','✅ 96.8%'],
+    ].map(([k,v])=>`<div class="metric-row"><span>${k}</span><span class="font-bold" style="color:${v.includes('✅')?'var(--success)':'var(--warning)'}">${v}</span></div>`).join('')}
+    <div class="btn-row mt8"><button class="btn btn-primary">Full JCI Report</button></div>
+  </div>
+</div>`;
+
+SCREENS['qual-overrides'] = ()=>SCREENS['pharma-overrides']();
+
+SCREENS['qual-incidents'] = ()=>`
+<div class="page-title">🚨 Incidents</div>
+<div class="tbl-wrap"><table>
+  <thead><tr><th>ID</th><th>Date</th><th>Type</th><th>Severity</th><th>Description</th><th>Status</th></tr></thead>
+  <tbody>
+    ${[
+      ['INC-2026-041','May 25','Near Miss — Medication','Moderate','Amoxicillin nearly given to PCN-allergic patient. AI alert prevented.','Closed'],
+      ['INC-2026-040','May 24','Documentation Delay','Low','Progress note for Anita Roy delayed >4h. Nurse counselled.','Closed'],
+      ['INC-2026-039','May 23','Vital Signs Missed','Moderate','Hourly vitals missed for 2h for ICU patient. Root cause: staffing.','Under Review'],
+      ['INC-2026-038','May 22','Fall Risk','Low','Patient Mohan Das attempted to get up without assistance. No injury.','Closed'],
+      ['INC-2026-037','May 20','Medication Delay','Moderate','Insulin delayed 90min due to BCMA scanner issue.','Closed'],
+    ].map(([id,d,t,s,desc,st])=>`<tr>
+      <td style="font-size:11px;font-weight:700;color:var(--primary)">${id}</td>
+      <td>${d}</td><td>${t}</td>
+      <td><span class="${s==='Moderate'?'risk-med':s==='Low'?'risk-low':'risk-high'}">${s}</span></td>
+      <td style="font-size:12px">${desc}</td>
+      <td><span class="${st==='Closed'?'status-given':'status-due'}">${st}</span></td>
+    </tr>`).join('')}
+  </tbody>
+</table></div>`;
+
+SCREENS['qual-metrics'] = ()=>`
+<div class="page-title">📋 NABH/JCI Metrics</div>
+<div class="col3">
+  ${[
+    {title:'Clinical Outcomes',metrics:[['Mortality Rate (ICU)','2.4%','2.8%'],['Average LOS','4.2 days','4.5 days'],['Readmission Rate (30d)','6.1%','8%'],['C.diff Rate','0.8/1000','<2/1000']]},
+    {title:'Patient Safety',metrics:[['Medication Errors','0.3/1000','<1/1000'],['Falls with Injury','0.2/1000','<0.5/1000'],['Pressure Ulcers (acquired)','1.1%','<2%'],['CLABSI Rate','0.4/1000','<1/1000']]},
+    {title:'Operational',metrics:[['Bed Occupancy','78%','Target 75–85%'],['OR Utilization','82%','Target >80%'],['ED Throughput','3.8h','<4h'],['Discharge by Noon','44%','Target >50%']]},
+  ].map(s=>`<div class="panel"><div class="panel-header">${s.title}</div>
+    <div class="tbl-wrap" style="margin:0"><table>
+      <thead><tr><th>Metric</th><th>Actual</th><th>Target</th></tr></thead>
+      <tbody>${s.metrics.map(([m,a,t])=>`<tr><td style="font-size:12px">${m}</td><td style="font-weight:700;color:var(--success)">${a}</td><td class="text-sm">${t}</td></tr>`).join('')}</tbody>
+    </table></div>
+  </div>`).join('')}
+</div>`;
+
+SCREENS['qual-activity'] = ()=>`
+<div class="page-title">👤 User Activity</div>
+<div class="tbl-wrap"><table>
+  <thead><tr><th>User</th><th>Role</th><th>Login</th><th>Actions</th><th>AI Interactions</th><th>Last Activity</th></tr></thead>
+  <tbody>
+    ${[
+      ['Sarah Johnson','Staff Nurse','07:58 AM',42,18,'09:40 AM'],
+      ['Dr. Agarwal','Physician','08:05 AM',28,12,'09:25 AM'],
+      ['Rohan Patel','Pharmacist','08:00 AM',35,22,'09:35 AM'],
+      ['Ritu Sharma','Staff Nurse','08:02 AM',38,14,'09:30 AM'],
+      ['Meera Shah','Educator','09:00 AM',15,6,'09:45 AM'],
+      ['Dr. Verma','Physician','08:10 AM',21,9,'09:15 AM'],
+      ['Anoop Nair','Staff Nurse','07:55 AM',44,20,'09:38 AM'],
+      ['Kiran Bose','Staff Nurse','08:00 AM',31,11,'09:28 AM'],
+    ].map(([u,r,l,a,ai,la])=>`<tr>
+      <td class="font-bold">${u}</td><td>${r}</td><td>${l}</td>
+      <td>${a}</td>
+      <td style="color:var(--ai);font-weight:600">${ai}</td>
+      <td>${la}</td>
+    </tr>`).join('')}
+  </tbody>
+</table></div>`;
+
+
+// ---- CNO ----
+SCREENS['cno-cockpit'] = ()=>`
+<div class="page-title">?? CNO Cockpit</div>
+<div class="stat-grid" style="grid-template-columns:repeat(4,1fr)">
+  <div class="stat-card"><div class="stat-val">91%</div><div class="stat-label">Nursing SLA Compliance</div></div>
+  <div class="stat-card"><div class="stat-val" style="color:var(--warning)">3</div><div class="stat-label">Open Escalations</div></div>
+  <div class="stat-card"><div class="stat-val" style="color:var(--ai)">88%</div><div class="stat-label">AI Suggestion Acceptance</div></div>
+  <div class="stat-card"><div class="stat-val" style="color:var(--danger)">54%</div><div class="stat-label">Burnout Index</div></div>
+</div>
+<div class="panel"><div class="panel-header">CNO Focus</div><div class="metric-row"><span>Override Tracking</span><span class="font-bold">12 this week</span></div><div class="metric-row"><span>Retention Risk Nurses</span><span class="font-bold">4</span></div><div class="metric-row"><span>Quality Drift Alerts</span><span class="font-bold">2</span></div></div>`;
+SCREENS['cno-quality'] = ()=>SCREENS['qual-metrics']();
+SCREENS['cno-escalations'] = ()=>SCREENS['phys-escalations']();
+SCREENS['cno-retention'] = ()=>SCREENS['admin-staffing']();
+// ---- ADMIN ----
+SCREENS['admin-exec'] = ()=>`
+<div class="page-title">📊 Executive Dashboard</div>
+<div class="stat-grid" style="grid-template-columns:repeat(6,1fr)">
+  <div class="stat-card"><div class="stat-val" style="color:var(--success)">+12%</div><div class="stat-label">Nurse Productivity</div><span class="stat-badge badge-success">vs Last Month</span></div>
+  <div class="stat-card"><div class="stat-val" style="color:var(--success)">-35%</div><div class="stat-label">Documentation Time</div><span class="stat-badge badge-ai">AI Driven</span></div>
+  <div class="stat-card"><div class="stat-val" style="color:var(--success)">47</div><div class="stat-label">Med Incidents Prevented</div><span class="stat-badge badge-success">This Month</span></div>
+  <div class="stat-card"><div class="stat-val" style="color:var(--success)">4.6/5</div><div class="stat-label">Patient Satisfaction</div><span class="stat-badge badge-success">Excellent</span></div>
+  <div class="stat-card"><div class="stat-val" style="color:var(--warning)">78%</div><div class="stat-label">Bed Occupancy</div><span class="stat-badge badge-warning">Optimal</span></div>
+  <div class="stat-card"><div class="stat-val" style="color:var(--success)">-8%</div><div class="stat-label">Escalation Trends</div><span class="stat-badge badge-success">Improving</span></div>
+</div>
+<div class="col2">
+  <div class="panel"><div class="panel-header">Nurse Burnout Trend (Monthly)</div>
+    <div class="bar-chart">
+      ${['Dec','Jan','Feb','Mar','Apr','May'].map((m,i)=>{const v=[72,68,65,61,58,54][i];return`<div class="bar-col"><div class="bar-val">${v}%</div><div class="bar-fill ${v>65?'prog-fill-danger':v>58?'prog-fill-warning':'prog-fill-success'}" style="height:${v*0.7}px"></div><div class="bar-label">${m}</div></div>`}).join('')}
+    </div>
+    <div class="text-sm mt8">Burnout index — decreasing trend due to AI workload reduction</div>
+  </div>
+  <div class="panel"><div class="panel-header">High Risk Wards</div>
+    <div class="bar-chart">
+      ${[['ICU-A',82],['ICU-B',76],['Ward A',45],['Ward B',38],['Cardio',60],['Neuro',68]].map(([w,v])=>`<div class="bar-col"><div class="bar-val" style="font-size:10px;color:${v>70?'var(--danger)':'var(--warning)'}">${v}%</div><div class="bar-fill ${v>70?'prog-fill-danger':'prog-fill-warning'}" style="height:${v*0.7}px"></div><div class="bar-label" style="font-size:9px">${w}</div></div>`).join('')}
+    </div>
+    <div class="text-sm mt8">Critical patient density by ward (%)</div>
+  </div>
+  <div class="panel"><div class="panel-header">Operational Bottlenecks</div>
+    ${[['Discharge delays (noon target)','56%','44% achieved'],['ICU bed turnaround','4.8h avg','Target: 4h'],['Lab TAT — STAT','38 min','Target: 30 min'],['Imaging TAT','2.1h','Target: 2h'],['Pharmacy order time','12 min','Target: 10 min']].map(([k,v,t])=>`<div class="metric-row"><span style="font-size:12px">${k}</span><div style="text-align:right"><div style="font-weight:700;color:var(--warning)">${v}</div><div class="text-sm">${t}</div></div></div>`).join('')}
+  </div>
+  <div class="panel"><div class="panel-header">AI Usage Analytics</div>
+    <div class="bar-chart">
+      ${[['Nurses',89],['Physicians',82],['Pharmacists',94],['Educators',71],['Admin',68]].map(([r,v])=>`<div class="bar-col"><div class="bar-val">${v}%</div><div class="bar-fill prog-fill-ai" style="height:${v*0.6}px;background:var(--ai)"></div><div class="bar-label" style="font-size:9px">${r}</div></div>`).join('')}
+    </div>
+    <div class="text-sm mt8">AI feature adoption rate by role</div>
+  </div>
+</div>`;
+
+SCREENS['admin-ops'] = ()=>`
+<div class="page-title">⚙️ Operations</div>
+<div class="col3">
+  ${[
+    {title:'Bed Management',items:[['Total Beds','248'],['Occupied','193 (78%)'],['Available','55 (22%)'],['ICU Beds','32'],['ICU Occupied','28 (87%)'],['Pending Discharges','14']]},
+    {title:'Patient Flow',items:[['Admissions Today','6'],['Discharges Today','3'],['Transfers In','2'],['Transfers Out','1'],['ED Waiting','8'],['OR Scheduled','12']]},
+    {title:'System Health',items:[['NurseOS Uptime','99.94%'],['AI Engine Status','✅ Online'],['BCMA System','✅ Online'],['Lab Integration','✅ Online'],['Active Users','84'],['Pending Maintenance','0']]},
+  ].map(s=>`<div class="panel"><div class="panel-header">${s.title}</div>
+    ${s.items.map(([k,v])=>`<div class="metric-row"><span>${k}</span><span class="font-bold">${v}</span></div>`).join('')}
+  </div>`).join('')}
+</div>`;
+
+SCREENS['admin-staffing'] = ()=>`
+<div class="page-title">👥 Staffing</div>
+<div class="col2">
+  <div class="panel"><div class="panel-header">Staff Summary</div>
+    ${[['Total Nursing Staff','142'],['On Duty (Day)','48'],['On Duty (Night)','36'],['Off Duty','58'],['On Leave','12'],['Agency/Float','8'],['Average Nurse:Patient','1:4.8'],['Target Nurse:Patient','1:4.0']].map(([k,v])=>`<div class="metric-row"><span>${k}</span><span class="font-bold">${v}</span></div>`).join('')}
+  </div>
+  <div class="panel"><div class="panel-header">Staffing Trend (Weekly)</div>
+    <div class="bar-chart">
+      ${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map((d,i)=>{const v=[48,46,50,47,48,38,36][i];return`<div class="bar-col"><div class="bar-val">${v}</div><div class="bar-fill" style="height:${v*1.2}px"></div><div class="bar-label">${d}</div></div>`}).join('')}
+    </div>
+    <div class="text-sm mt8">Nurses on duty per day (this week)</div>
+    <div class="alert-item alert-warning mt8"><div class="alert-icon">⚠️</div><div>Weekend staffing below optimal — consider agency staff for Sat-Sun</div></div>
+  </div>
+</div>`;
+
+SCREENS['admin-analytics'] = ()=>`
+<div class="page-title">📈 Patient Analytics</div>
+<div class="col2">
+  <div class="panel"><div class="panel-header">Admission Trends (2026)</div>
+    <div class="bar-chart">
+      ${['Jan','Feb','Mar','Apr','May'].map((m,i)=>{const v=[182,195,201,188,214][i];return`<div class="bar-col"><div class="bar-val" style="font-size:10px">${v}</div><div class="bar-fill" style="height:${v*0.3}px"></div><div class="bar-label">${m}</div></div>`}).join('')}
+    </div>
+    <div class="text-sm mt8">Monthly admissions — upward trend</div>
+  </div>
+  <div class="panel"><div class="panel-header">Top Diagnoses (This Month)</div>
+    ${[['Sepsis','24 cases','9.8%'],['Pneumonia','18 cases','7.3%'],['CHF','15 cases','6.1%'],['COPD','14 cases','5.7%'],['Stroke','12 cases','4.9%'],['Diabetes complications','11 cases','4.5%']].map(([d,c,p])=>`<div class="metric-row"><span>${d}</span><div style="text-align:right"><div style="font-weight:700">${c}</div><div class="text-sm">${p} of total</div></div></div>`).join('')}
+  </div>
+</div>`;
+
+SCREENS['admin-finance'] = ()=>`
+<div class="page-title">💰 Finance Impact</div>
+<div class="col2">
+  <div class="panel"><div class="panel-header">AI ROI Dashboard</div>
+    ${[['Medication Error Cost Avoidance','₹18.4 Lakh/month'],['Reduced Documentation Cost','₹6.2 Lakh/month'],['Early Sepsis Detection Savings','₹24.1 Lakh/month'],['Staffing Optimization Savings','₹9.8 Lakh/month'],['Total Monthly AI Impact','₹58.5 Lakh/month'],['NurseOS Subscription Cost','₹12.0 Lakh/month'],['Net ROI','₹46.5 Lakh (387%)']].map(([k,v])=>`<div class="metric-row"><span>${k}</span><span class="font-bold" style="color:var(--success)">${v}</span></div>`).join('')}
+  </div>
+  <div class="panel"><div class="panel-header">Revenue & Cost Trend</div>
+    <div class="bar-chart">
+      ${['Jan','Feb','Mar','Apr','May'].map((m,i)=>{const v=[42,45,48,52,58][i];return`<div class="bar-col"><div class="bar-val">₹${v}L</div><div class="bar-fill prog-fill-success" style="height:${v*1.2}px"></div><div class="bar-label">${m}</div></div>`}).join('')}
+    </div>
+    <div class="text-sm mt8">Monthly cost savings from AI (₹ Lakhs)</div>
+  </div>
+</div>`;
+
+SCREENS['admin-ai'] = ()=>`
+<div class="page-title">🤖 AI Performance</div>
+<div class="stat-grid" style="grid-template-columns:repeat(4,1fr)">
+  <div class="stat-card"><div class="stat-val" style="color:var(--success)">96.2%</div><div class="stat-label">Alert Accuracy</div><span class="stat-badge badge-success">30-day avg</span></div>
+  <div class="stat-card"><div class="stat-val" style="color:var(--success)">89%</div><div class="stat-label">AI Usage Rate</div><span class="stat-badge badge-ai">All Roles</span></div>
+  <div class="stat-card"><div class="stat-val" style="color:var(--success)">3.8%</div><div class="stat-label">False Positive Rate</div><span class="stat-badge badge-success">Target &lt;5%</span></div>
+  <div class="stat-card"><div class="stat-val" style="color:var(--success)">94.1%</div><div class="stat-label">Model Confidence</div><span class="stat-badge badge-ai">Avg per alert</span></div>
+</div>
+<div class="col2">
+  <div class="panel"><div class="panel-header">Performance by Alert Type</div>
+    <div class="tbl-wrap" style="margin:0"><table>
+      <thead><tr><th>Alert Type</th><th>Generated</th><th>Accepted</th><th>Accuracy</th></tr></thead>
+      <tbody>
+        ${[['Sepsis Detection',48,46,'95.8%'],['Medication Safety',89,87,'97.8%'],['Fall Risk',34,31,'91.2%'],['Drug Interactions',56,54,'96.4%'],['Vital Deterioration',72,68,'94.4%'],['Documentation QA',104,98,'94.2%']].map(([t,g,a,ac])=>`<tr><td>${t}</td><td>${g}</td><td style="color:var(--success);font-weight:600">${a}</td><td style="font-weight:700;color:var(--success)">${ac}</td></tr>`).join('')}
+      </tbody>
+    </table></div>
+  </div>
+  <div class="panel"><div class="panel-header">Monthly Accuracy Trend</div>
+    <div class="bar-chart">
+      ${['Jan','Feb','Mar','Apr','May'].map((m,i)=>{const v=[91.2,92.8,93.5,95.1,96.2][i];return`<div class="bar-col"><div class="bar-val" style="font-size:10px">${v}%</div><div class="bar-fill prog-fill-success" style="height:${v*0.5}px"></div><div class="bar-label">${m}</div></div>`}).join('')}
+    </div>
+    <div class="text-sm mt8">AI alert accuracy improving month-on-month</div>
+    <div class="ai-box" style="margin-top:12px"><div class="ai-box-title">🤖 AI Health Summary</div><div class="ai-box-text">Model last retrained: May 15, 2026 | Training data: 2.4M patient encounters | Version: NurseOS AI v3.4.1 | No drift detected. Performance within thresholds.</div></div>
+  </div>
+</div>`;
+
+SCREENS['admin-compliance'] = ()=>SCREENS['qual-compliance']();
+
+SCREENS['admin-settings'] = ()=>`
+<div class="page-title">🔧 Settings</div>
+<div class="col2">
+  <div class="panel"><div class="panel-header">System Configuration</div>
+    <div class="form-row"><label>Hospital Name</label><input value="City Multi-Specialty Hospital"/></div>
+    <div class="form-row"><label>NABH Accreditation Number</label><input value="NABH-2024-MH-00412"/></div>
+    <div class="form-row"><label>Default Shift Duration (hours)</label><input type="number" value="6"/></div>
+    <div class="form-row"><label>NEWS2 Critical Threshold</label><input type="number" value="7"/></div>
+    <div class="form-row"><label>AI Alert Confidence Minimum (%)</label><input type="number" value="75"/></div>
+    <div class="form-row"><label>Override Approval Required By</label><select><option>Physician</option><option>Charge Nurse</option><option>Pharmacist</option></select></div>
+    <div class="btn-row mt8"><button class="btn btn-primary">Save Changes</button><button class="btn btn-outline">Reset Defaults</button></div>
+  </div>
+  <div class="panel"><div class="panel-header">Integrations</div>
+    ${[
+      ['HL7/FHIR Lab Integration','✅ Connected','City Path Labs'],
+      ['PACS Imaging','✅ Connected','Radiology Dept'],
+      ['HIS (Inpatient)','✅ Connected','MedCore HIS v8.2'],
+      ['BCMA System','✅ Connected','BarCo MedScan'],
+      ['AI Engine','✅ Online','NurseOS AI v3.4.1'],
+      ['SMS Alerts','✅ Active','Twilio Gateway'],
+      ['WhatsApp Integration','⚠️ Beta','Enabled for patients'],
+      ['ERP Finance','✅ Connected','Oracle Fusion'],
+    ].map(([k,s,v])=>`<div class="metric-row"><span>${k}<br><span class="text-sm">${v}</span></span><span style="color:${s.includes('✅')?'var(--success)':'var(--warning)'};;font-weight:600">${s}</span></div>`).join('')}
+  </div>
+</div>`;
+
+// ===================== RENDER ENGINE =====================
+let currentPersona = 'nurse';
+let currentTab = 'nurse-dashboard';
+let selectedPatient = PATIENTS[0];
+let shiftRemainingSec = (4*3600)+(20*60);
+
+function renderSidebar(persona){
+  const p = PERSONAS[persona];
+  const sb = document.getElementById('sidebar');
+  sb.innerHTML = `<div class="sidebar-persona-label">${p.label}</div>`
+    + p.tabs.map(t=>`<div class="sidebar-tab${t.id===currentTab?' active':''}" onclick="switchTab('${t.id}')">${t.label}</div>`).join('');
+}
+
+function renderMain(tabId){
+  const main = document.getElementById('main');
+  if(SCREENS[tabId]){
+    main.innerHTML = `<div class="screen active">${SCREENS[tabId]()}</div>`;
+    bindDynamicBehaviors();
+  } else {
+    main.innerHTML = `<div class="screen active"><div class="page-title">🚧 Screen</div><div class="panel">Loading...</div></div>`;
+  }
+}
+
+function switchTab(tabId){
+  currentTab = tabId;
+  renderSidebar(currentPersona);
+  renderMain(tabId);
+}
+
+function switchPersona(persona){
+  currentPersona = persona;
+  const firstTab = PERSONAS[persona].tabs[0].id;
+  currentTab = firstTab;
+  renderSidebar(persona);
+  renderMain(firstTab);
+  document.querySelector('.avatar').textContent = PERSONAS[persona].avatar;
+}
+
+function toggleNotif(){
+  document.getElementById('notifPanel').classList.toggle('open');
+}
+
+function showToast(message){
+  let wrap = document.getElementById('toastWrap');
+  if(!wrap){
+    wrap = document.createElement('div');
+    wrap.id = 'toastWrap';
+    wrap.className = 'toast-wrap';
+    document.body.appendChild(wrap);
+  }
+  const t = document.createElement('div');
+  t.className = 'toast';
+  t.textContent = message;
+  wrap.appendChild(t);
+  setTimeout(()=>t.remove(),2600);
+}
+
+function showModal(title, bodyHtml, onConfirm, confirmText='Confirm'){
+  const old = document.getElementById('globalModal');
+  if(old) old.remove();
+  const wrap = document.createElement('div');
+  wrap.id = 'globalModal';
+  wrap.className = 'modal-backdrop';
+  wrap.innerHTML = `<div class="modal">
+    <div class="modal-title">${title}</div>
+    <div>${bodyHtml}</div>
+    <div class="modal-actions">
+      <button class="btn btn-outline btn-sm" data-action="modal-cancel">Cancel</button>
+      <button class="btn btn-primary btn-sm" data-action="modal-confirm">${confirmText}</button>
+    </div>
+  </div>`;
+  document.body.appendChild(wrap);
+  wrap.addEventListener('click',(e)=>{
+    if(e.target===wrap || e.target.dataset.action==='modal-cancel') wrap.remove();
+    if(e.target.dataset.action==='modal-confirm'){
+      if(onConfirm) onConfirm(wrap);
+      wrap.remove();
+    }
+  });
+}
+
+function goTo(tab){ switchTab(tab); }
+
+function openVitalsModal(preselect){
+  const opts = PATIENTS.map(p=>`<option>${p.name} - ${p.room}</option>`).join('');
+  showModal('Record Vitals',`
+    <div class="form-row"><label>Patient</label><select id="vitalsPatientSelect">${opts}</select></div>
+    <div class="col2" style="gap:8px">
+      <div class="form-row"><label>BP</label><input placeholder="120/80"/></div>
+      <div class="form-row"><label>HR</label><input placeholder="78"/></div>
+      <div class="form-row"><label>SpO2</label><input placeholder="98"/></div>
+      <div class="form-row"><label>Temp</label><input placeholder="37.0"/></div>
+      <div class="form-row"><label>RR</label><input placeholder="16"/></div>
+    </div>`,()=>showToast('Vitals saved successfully'), 'Save');
+  if(preselect){
+    setTimeout(()=>{
+      const sel = document.getElementById('vitalsPatientSelect');
+      if(sel){
+        const idx = Array.from(sel.options).findIndex(o=>o.textContent.startsWith(preselect+' -'));
+        if(idx>=0) sel.selectedIndex = idx;
+      }
+    },0);
+  }
+}
+
+function openEscalationModal(){
+  const opts = PATIENTS.map(p=>`<option>${p.name} - ${p.room}</option>`).join('');
+  showModal('Escalate Patient',`
+    <div class="form-row"><label>Patient</label><select>${opts}</select></div>
+    <div class="form-row"><label>Reason</label><textarea placeholder="Describe concern..."></textarea></div>
+    <div class="form-row"><label>Escalate To</label><select><option>ICU</option><option>Physician</option><option>RRT</option></select></div>`,()=>showToast('Escalation submitted and care team notified'),'Confirm');
+}
+
+function openPatientDetailModal(p){
+  showModal(`Patient Detail - ${p.name}`, `
+    <div class="btn-row" id="patientDetailTabs" style="margin-bottom:8px">${['Overview','Vitals','Medications','Labs','Notes','Care Plan','Alerts','History'].map((t,i)=>`<button class="btn ${i===0?'btn-primary':'btn-outline'} btn-sm" data-tab="${t}">${t}</button>`).join('')}</div>
+    <div class="panel" id="patientDetailBody" style="margin:0">
+      <div class="metric-row"><span>Room</span><span class="font-bold">${p.room}</span></div>
+      <div class="metric-row"><span>Diagnosis</span><span class="font-bold">${p.diagnosis}</span></div>
+      <div class="metric-row"><span>NEWS2</span><span class="font-bold">${p.news2}</span></div>
+      <div class="metric-row"><span>Assigned Physician</span><button class="btn btn-outline btn-sm">Contact ${p.physician}</button></div>
+    </div>`, ()=>showToast('Patient details reviewed'), 'Done');
+  setTimeout(()=>{
+    const tabs = document.querySelectorAll('#patientDetailTabs button');
+    const body = document.getElementById('patientDetailBody');
+    tabs.forEach(btn=>{
+      btn.onclick = ()=>{
+        tabs.forEach(b=>{b.classList.remove('btn-primary');b.classList.add('btn-outline');});
+        btn.classList.remove('btn-outline');
+        btn.classList.add('btn-primary');
+        if(!body) return;
+        const t = btn.dataset.tab;
+        if(t==='Overview') body.innerHTML = `<div class="metric-row"><span>Patient</span><span class="font-bold">${p.name}</span></div><div class="metric-row"><span>Room</span><span>${p.room}</span></div><div class="metric-row"><span>Diagnosis</span><span>${p.diagnosis}</span></div><div class="metric-row"><span>Physician</span><span>${p.physician}</span></div>`;
+        if(t==='Vitals') body.innerHTML = `<div class="metric-row"><span>BP</span><span>${p.bp}</span></div><div class="metric-row"><span>HR</span><span>${p.hr}</span></div><div class="metric-row"><span>SpO2</span><span>${p.spo2}%</span></div><div class="metric-row"><span>Temp</span><span>${p.temp}°C</span></div><div class="metric-row"><span>RR</span><span>${p.rr}/min</span></div><div class="metric-row"><span>NEWS2</span><span>${p.news2}</span></div>`;
+        if(t==='Medications') body.innerHTML = `<div class="metric-row"><span>Current Meds</span><span class="font-bold">${p.meds}</span></div><div class="text-sm mt8">Medication reconciliation complete.</div>`;
+        if(t==='Labs') body.innerHTML = `<div class="metric-row"><span>CBC</span><span>WBC elevated, monitor trend</span></div><div class="metric-row"><span>Metabolic Panel</span><span>Pending latest sample</span></div>`;
+        if(t==='Notes') body.innerHTML = `<div class="metric-row"><span>Latest Note</span><span>Signed by RN</span></div><div class="text-sm mt8">Clinical documentation up to date.</div>`;
+        if(t==='Care Plan') body.innerHTML = `<div class="metric-row"><span>Primary Plan</span><span>Stabilize and monitor</span></div><div class="metric-row"><span>Next Review</span><span>In 2 hours</span></div>`;
+        if(t==='Alerts') body.innerHTML = `<div class="metric-row"><span>Active Alerts</span><span>${p.alerts}</span></div>`;
+        if(t==='History') body.innerHTML = `<div class="metric-row"><span>Admission</span><span>May 24, 2026</span></div><div class="metric-row"><span>LOS</span><span>3 days</span></div>`;
+      };
+    });
+  },0);
+}
+
+function bindDynamicBehaviors(){
+  document.querySelectorAll('.notif-item').forEach((n,idx)=>{
+    n.onclick=()=>{document.getElementById('notifPanel').classList.remove('open');switchTab(idx<2?'nurse-tasks':idx===2?'nurse-meds':'phys-alerts');};
+  });
+  if(!currentTab.startsWith('qual') && !currentTab.startsWith('admin') && !currentTab.startsWith('edu') && !currentTab.includes('messages') && currentTab!=='charge-ward' && currentTab!=='charge-shift'){
+    document.querySelectorAll('tr').forEach(r=>{
+      const first = r.querySelector('td');
+      const firstText = first ? first.textContent : '';
+      const matchedPatient = PATIENTS.find(p=>firstText && firstText.includes(p.name));
+      if(first && matchedPatient){
+        r.style.cursor='pointer';
+        r.onclick=()=>{selectedPatient = matchedPatient || selectedPatient;openPatientDetailModal(selectedPatient);showToast(`Opened ${selectedPatient.name}`);};
+      }
+    });
+  }
+  if(currentTab==='nurse-messages' || currentTab==='phys-messages' || currentTab==='pt-messages'){
+    const inboxRows = Array.from(document.querySelectorAll('.panel[style*="overflow-y:auto;padding:0"] > div')).slice(1);
+    const chatPanel = document.querySelector('.panel[style*="display:flex;flex-direction:column;padding:0"]');
+    const header = chatPanel ? chatPanel.querySelector('div[style*="border-bottom"]') : null;
+    const body = chatPanel ? chatPanel.querySelector('div[style*="flex:1;overflow-y:auto"]') : null;
+    const avatarEl = header ? header.querySelector('.avatar') : null;
+    const nameEl = header ? header.querySelector('div div') : null;
+    if(body) body.id = 'chatBody';
+    inboxRows.forEach(t=>{
+      t.classList.add('msg-thread');
+      const nameNode = t.querySelector('div[style*="font-weight"]');
+      const name = nameNode ? nameNode.textContent.trim() : 'Conversation';
+      const av = (t.querySelector('.avatar')?.textContent || 'NA').trim();
+      t.setAttribute('data-name',name);
+      t.setAttribute('data-avatar',av);
+      t.onclick=()=>{
+        if(nameEl) nameEl.textContent=name;
+        if(avatarEl) avatarEl.textContent=av;
+        if(body) body.innerHTML=`<div style="align-self:flex-start;max-width:75%"><div style="background:var(--bg);border:1px solid var(--border);border-radius:12px 12px 12px 0;padding:10px 14px;font-size:13px">Conversation with ${name} opened.</div><div class="text-sm" style="margin-top:3px">Now</div></div>`;
+      };
+    });
+  }
+  if(currentTab==='nurse-docs'){
+    const title = document.querySelector('.panel-header');
+    const ta = document.querySelector('textarea');
+    const types = ['Admission Note','Progress Note','Shift Summary','Discharge Note'];
+    const actionWrap = document.querySelector('.panel [style*="display:flex;gap:8px"]');
+    if(actionWrap && !actionWrap.querySelector('[data-sign]')){
+      actionWrap.insertAdjacentHTML('beforeend','<button class="btn btn-outline btn-sm">Save Draft</button><button data-sign="1" class="btn btn-primary btn-sm">Sign & Submit</button>');
+    }
+    if(ta && !document.getElementById('docCompleteness')){
+      ta.insertAdjacentHTML('beforebegin','<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><span class="text-sm">Completeness</span><div class="prog-bar" style="width:160px"><div class="prog-fill prog-fill-warning" id="docCompleteness" style="width:72%"></div></div><span class="text-sm" id="docCompletenessText">72%</span></div>');
+    }
+    document.querySelectorAll('.panel > div[style*="cursor:pointer"]').forEach((item,idx)=>{
+      if(types[idx]){
+        item.onclick=()=>{
+          document.querySelectorAll('.panel > div[style*="cursor:pointer"]').forEach(x=>{x.style.background='transparent';x.style.color='var(--text-sec)';});
+          item.style.background='var(--primary-light)';
+          item.style.color='var(--primary)';
+          if(title) title.textContent=`${types[idx]} — ${selectedPatient.name}`;
+          if(ta){
+            const templates = {
+              'Admission Note':`ADMISSION NOTE — ${selectedPatient.name}\n\nS: Admission complaint and history.\nO: Initial vitals, exam, baseline labs.\nA: Working diagnosis.\nP: Immediate nursing and physician plan.`,
+              'Progress Note':`PROGRESS NOTE — ${selectedPatient.name}\n\nS: Interval changes since last round.\nO: Current vitals, labs, response to treatment.\nA: Clinical status summary.\nP: Next 6-12 hour plan.`,
+              'Shift Summary':`SHIFT SUMMARY — ${selectedPatient.name}\n\nCompleted tasks, pending actions, escalation status, and handoff priorities.`,
+              'Discharge Note':`DISCHARGE NOTE — ${selectedPatient.name}\n\nDiagnosis, discharge medications, follow-up plan, warning signs, patient education provided.`
+            };
+            ta.value = templates[types[idx]] || `${types[idx]} for ${selectedPatient.name}`;
+          }
+        };
+      }
+    });
+  }
+  if(currentTab==='nurse-vitals'){
+    const title = document.querySelector('.page-title');
+    if(title && !document.querySelector('[data-added="global-record-vitals"]')){
+      title.insertAdjacentHTML('afterend','<div class="btn-row" data-added="global-record-vitals" style="margin:8px 0"><button class="btn btn-primary btn-sm">Record Vitals</button></div>');
+    }
+    const thRow = document.querySelector('.tbl-wrap thead tr');
+    if(thRow && !thRow.textContent.includes('Action')) thRow.insertAdjacentHTML('beforeend','<th>Action</th>');
+    document.querySelectorAll('.tbl-wrap tbody tr').forEach(tr=>{
+      if(!tr.querySelector('[data-row-action="1"]')){
+        const st = tr.textContent;
+        const pName = tr.cells[0]?.textContent?.trim() || '';
+        tr.insertAdjacentHTML('beforeend',`<td data-row-action="1" style="white-space:nowrap"><div style="display:flex;flex-direction:column;gap:6px;align-items:flex-start"><button class="btn btn-primary btn-sm" data-patient="${pName}">Record Vitals</button>${(st.includes('Critical')||st.includes('Monitor'))?'<button class="btn btn-outline btn-sm">Acknowledge</button>':''}</div></td>`);
+      }
+    });
+  }
+  if(currentTab==='nurse-dashboard'){
+    document.querySelectorAll('.panel > div[style*="display:flex;align-items:flex-start"]').forEach(row=>{
+      if(!row.querySelector('button')) row.insertAdjacentHTML('beforeend','<div class="btn-row" style="margin:0"><button class="btn btn-success btn-sm">Complete</button><button class="btn btn-outline btn-sm">View</button></div>');
+    });
+    document.querySelectorAll('.alert-item').forEach(alert=>{
+      if(!alert.querySelector('button')) alert.insertAdjacentHTML('beforeend','<div class="btn-row mt8"><button class="btn btn-outline btn-sm">Acknowledge</button><button class="btn btn-danger btn-sm">Escalate ICU</button></div>');
+    });
+  }
+  if(currentTab==='nurse-vitals'){
+    document.querySelectorAll('.alert-item').forEach(alert=>{
+      if(!alert.querySelector('button')) alert.insertAdjacentHTML('beforeend','<div class="btn-row mt8"><button class="btn btn-outline btn-sm">Acknowledge</button><button class="btn btn-danger btn-sm">Escalate ICU</button></div>');
+    });
+  }
+  if(currentTab==='nurse-tasks'){
+    const t = document.querySelector('.tbl-wrap table');
+    const h = t?.querySelector('thead tr');
+    if(h && !h.textContent.includes('Action')) h.insertAdjacentHTML('beforeend','<th>Action</th>');
+    t?.querySelectorAll('tbody tr').forEach(tr=>{if(!tr.querySelector('[data-action-cell]')) tr.insertAdjacentHTML('beforeend','<td data-action-cell><button class="btn btn-primary btn-sm">Complete</button></td>');});
+    const section = document.querySelector('.section-title');
+    if(section && !document.querySelector('[data-nurse-task-controls]')) section.insertAdjacentHTML('afterend','<div class="btn-row" data-nurse-task-controls style="margin-bottom:8px"><button class="btn btn-outline btn-sm">Create Task</button><button class="btn btn-outline btn-sm">Filter Priority</button><button class="btn btn-outline btn-sm">Sort by Due Time</button></div>');
+    document.querySelectorAll('.alert-item').forEach(alert=>{
+      if(!alert.querySelector('button')) alert.insertAdjacentHTML('beforeend','<div class="btn-row mt8"><button class="btn btn-outline btn-sm">Acknowledge</button><button class="btn btn-primary btn-sm">Add Note</button></div>');
+    });
+  }
+  if(['charge-tasks','charge-escalations','charge-risk','pharma-queue','edu-queue','qual-incidents','qual-activity','pharma-overrides','qual-audit','qual-compliance','edu-teachback'].includes(currentTab)){
+    const t = document.querySelector('.tbl-wrap table');
+    const h = t?.querySelector('thead tr');
+    if(h && !h.textContent.includes('Action')) h.insertAdjacentHTML('beforeend','<th>Action</th>');
+    t?.querySelectorAll('tbody tr').forEach(tr=>{
+      if(tr.querySelector('[data-action-cell]')) return;
+      let a='<button class="btn btn-outline btn-sm">View</button>';
+      if(currentTab==='charge-tasks') a='<button class="btn btn-primary btn-sm">Complete</button><button class="btn btn-outline btn-sm">Reassign</button><button class="btn btn-danger btn-sm">Escalate ICU</button>';
+      if(currentTab==='charge-escalations') a='<button class="btn btn-outline btn-sm">Acknowledge</button><button class="btn btn-primary btn-sm">Add Note</button><button class="btn btn-danger btn-sm">Close</button>';
+      if(currentTab==='charge-risk') a='<button class="btn btn-outline btn-sm">View</button><button class="btn btn-primary btn-sm">Alert Nurse</button><button class="btn btn-danger btn-sm">Escalate ICU</button>';
+      if(currentTab==='pharma-queue'){
+        const statusCell=tr.cells[6]?.textContent?.trim();
+        a='<button class="btn btn-success btn-sm">Approve</button><button class="btn btn-danger btn-sm">Hold</button><button class="btn btn-outline btn-sm">Notify Prescriber</button>';
+        if(statusCell==='Active') a='<button class="btn btn-outline btn-sm">Review</button>';
+        if(statusCell==='Hold') a='<button class="btn btn-success btn-sm">Resume</button><button class="btn btn-outline btn-sm">Notify Prescriber</button>';
+        if(statusCell==='Review') a='<button class="btn btn-success btn-sm">Approve</button><button class="btn btn-danger btn-sm">Hold</button>';
+      }
+      if(currentTab==='edu-queue') a='<button class="btn btn-primary btn-sm">Start Session</button><button class="btn btn-outline btn-sm">View</button><button class="btn btn-success btn-sm">Complete</button>';
+      if(currentTab==='qual-incidents') a='<button class="btn btn-outline btn-sm">View</button><button class="btn btn-primary btn-sm">Add Note</button>';
+      if(currentTab==='qual-activity') a='<button class="btn btn-outline btn-sm">View</button><button class="btn btn-danger btn-sm">Flag</button>';
+      if(currentTab==='pharma-overrides'){ const st=tr.cells[6]?.textContent?.trim(); a = st==='Pending' ? '<button class="btn btn-success btn-sm">Approve</button><button class="btn btn-danger btn-sm">Reject</button>' : '<button class="btn btn-outline btn-sm">View</button>'; }
+      if(currentTab==='qual-audit') a='<button class="btn btn-outline btn-sm">View</button><button class="btn btn-primary btn-sm">Export</button>';
+      if(currentTab==='qual-compliance') a='<button class="btn btn-outline btn-sm">Drill Down</button>';
+      if(currentTab==='edu-teachback') a='<button class="btn btn-outline btn-sm">View</button><button class="btn btn-primary btn-sm">Re-educate</button>';
+      tr.insertAdjacentHTML('beforeend',`<td data-action-cell><div class="btn-row">${a}</div></td>`);
+      if(currentTab==='charge-escalations'){
+        const timeCell=tr.cells[4];
+        if(timeCell && !timeCell.querySelector('.sla-badge')) timeCell.insertAdjacentHTML('beforeend','<br><span class="badge-danger stat-badge sla-badge" style="font-size:10px">SLA: 15min</span>');
+      }
+    });
+  }
+  if(currentTab==='pharma-interact' || currentTab==='pharma-highrisk'){
+    document.querySelectorAll('.panel [style*="border-left"], .panel [style*="border:1px solid var(--border)"]').forEach(card=>{
+      if(!card.querySelector('button')) card.insertAdjacentHTML('beforeend','<div class="btn-row mt8"><button class="btn btn-danger btn-sm">Notify Nurse</button><button class="btn btn-outline btn-sm">Contact Prescriber</button><button class="btn btn-outline btn-sm">Acknowledge</button></div>');
+    });
+  }
+  if(currentTab==='pt-education'){
+    const title = document.querySelector('.page-title');
+    if(title && !document.querySelector('[data-lang-selector]')) title.insertAdjacentHTML('afterend','<div data-lang-selector style="display:flex;gap:8px;margin:10px 0 14px;align-items:center"><span class="text-sm">🌐 Language:</span><button class="btn btn-primary btn-sm">English</button><button class="btn btn-outline btn-sm">Hindi</button><button class="btn btn-outline btn-sm">Arabic</button><button class="btn btn-outline btn-sm">Tamil</button></div>');
+  }
+  if(['nurse-meds','phys-review','phys-labs'].includes(currentTab)){
+    const page = document.querySelector('.page-title');
+    if(page && !document.querySelector('[data-patient-selector]')){
+      page.insertAdjacentHTML('afterend',`<div data-patient-selector class="panel" style="padding:10px;margin-bottom:10px"><div class="form-row" style="margin:0"><label>Patient</label><select id="globalPatientSelector">${PATIENTS.map(p=>`<option ${p.name===selectedPatient.name?'selected':''}>${p.name} - ${p.room}</option>`).join('')}</select></div></div>`);
+      document.getElementById('globalPatientSelector')?.addEventListener('change',(ev)=>{
+        const nm=ev.target.value.split(' - ')[0];
+        selectedPatient=PATIENTS.find(p=>p.name===nm)||selectedPatient;
+        if(currentTab==='nurse-meds'){
+          const hdr=document.querySelector('.panel-header');
+          if(hdr) hdr.textContent=`Medication Schedule — ${selectedPatient.name}`;
+          const container = document.querySelector('.panel');
+          const old = document.getElementById('allergyBanner');
+          if(old) old.remove();
+          if(container && selectedPatient.name==='Priya Mehta'){
+            container.insertAdjacentHTML('afterbegin','<div id="allergyBanner" class="alert-item alert-danger" style="margin-bottom:10px"><div class="alert-icon">⚠️</div><div><b>ALLERGY:</b> Penicillin — HIGH ALERT</div></div>');
+          }
+        }
+        if(currentTab==='phys-review'){
+          const title = document.querySelector('.page-title');
+          if(title) title.textContent=`🩺 Patient Review — ${selectedPatient.name}`;
+        }
+        if(currentTab==='phys-labs'){
+          const hdr = document.querySelector('.panel .panel-header');
+          if(hdr) hdr.textContent=`Lactate Trend — ${selectedPatient.name} (mmol/L)`;
+        }
+        showToast(`Selected ${selectedPatient.name}`);
+      });
+    }
+  }
+  if(currentTab==='nurse-docs' && !document.querySelector('[data-patient-selector]')){
+    const page=document.querySelector('.page-title');
+    if(page){
+      page.insertAdjacentHTML('afterend',`<div data-patient-selector class="panel" style="padding:10px;margin-bottom:10px"><div class="form-row" style="margin:0"><label>Patient</label><select id="docPatientSelector">${PATIENTS.map(p=>`<option ${p.name===selectedPatient.name?'selected':''}>${p.name} - ${p.room}</option>`).join('')}</select></div></div>`);
+      document.getElementById('docPatientSelector')?.addEventListener('change',(ev)=>{const nm=ev.target.value.split(' - ')[0];selectedPatient=PATIENTS.find(p=>p.name===nm)||selectedPatient;const hdr=document.querySelector('.panel-header'); if(hdr) hdr.textContent='Progress Note — '+selectedPatient.name;showToast(`Documentation switched to ${selectedPatient.name}`);});
+    }
+  }
+  if(currentTab==='nurse-meds'){
+    document.querySelectorAll('.ai-box .alert-item').forEach(a=>{
+      if(!a.querySelector('button')){
+        const isAllergy = a.textContent.includes('Allergy');
+        a.insertAdjacentHTML('beforeend',`<div class="btn-row mt8"><button class="btn btn-danger btn-sm">Hold Medication</button><button class="btn btn-outline btn-sm">Notify Physician</button>${isAllergy?'<button class="btn btn-ai btn-sm">Override with Reason</button>':'<button class="btn btn-outline btn-sm">Review Orders</button>'}</div>`);
+      }
+    });
+  }
+  if(currentTab==='nurse-handoff'){
+    const sec = document.querySelector('.section-title');
+    if(sec && !document.querySelector('[data-handoff-score]')){
+      sec.insertAdjacentHTML('afterend','<div data-handoff-score style="display:flex;align-items:center;gap:8px;margin-bottom:12px;padding:10px 14px;background:#FFF3B3;border-radius:8px;border:1px solid var(--warning)"><span style="font-weight:700">ISBAR Completeness:</span><div class="prog-bar" style="width:160px"><div class="prog-fill prog-fill-warning" style="width:78%"></div></div><span style="font-weight:700;color:var(--warning)">78% — 2 fields pending</span></div>');
+    }
+    const row=document.querySelector('.btn-row');
+    if(row && !row.textContent.includes('Regenerate AI ISBAR')) row.insertAdjacentHTML('beforeend','<button class="btn btn-ai btn-sm">🔄 Regenerate AI ISBAR</button>');
+  }
+  if(currentTab==='nurse-discharge'){
+    const title=document.querySelector('.page-title');
+    if(title && !document.querySelector('[data-discharge-lang]')) title.insertAdjacentHTML('afterend','<div data-discharge-lang style="display:flex;gap:8px;margin-bottom:12px;align-items:center"><span class="text-sm">📄 Discharge instructions language:</span><button class="btn btn-primary btn-sm">English</button><button class="btn btn-outline btn-sm">Hindi</button><button class="btn btn-outline btn-sm">Gujarati</button><button class="btn btn-outline btn-sm">Tamil</button></div>');
+    const row = document.querySelector('.panel .btn-row.mt8');
+    if(row && !row.textContent.includes('WhatsApp')) row.insertAdjacentHTML('beforeend','<button class="btn btn-success btn-sm">📱 Send via WhatsApp</button><button class="btn btn-outline btn-sm">📲 Send via SMS</button>');
+  }
+  if(currentTab==='nurse-messages' || currentTab==='phys-messages'){
+    const inboxHeader = document.querySelector('.panel[style*="overflow-y:auto;padding:0"] > div');
+    if(inboxHeader && !document.querySelector('[data-new-msg]')) inboxHeader.insertAdjacentHTML('afterend','<button data-new-msg="1" class="btn btn-primary btn-sm" style="margin:10px 14px">✉️ New Message</button>');
+  }
+  if(currentTab==='nurse-handoff'){
+    document.querySelectorAll('.checklist-item').forEach(it=>{
+      if(it.textContent.includes('pending')){
+        it.style.cursor='pointer';
+        it.onclick=()=>{
+          const icon = it.querySelector('.chk-icon');
+          if(icon && icon.textContent.includes('⏳')){ icon.textContent='✅'; it.style.opacity='.7';}
+        };
+      }
+    });
+  }
+  if(currentTab==='nurse-discharge'){
+    document.querySelectorAll('.checklist-item').forEach(it=>{
+      if(it.textContent.includes('❌') || it.querySelector('.chk-icon')?.textContent==='❌'){
+        it.style.cursor='pointer';
+        it.onclick=()=>{
+          const icon = it.querySelector('.chk-icon');
+          if(icon){ icon.textContent='✅'; it.style.background='rgba(16,185,129,.08)';}
+        };
+      }
+    });
+  }
+  if(currentTab==='charge-ward'){
+    document.querySelectorAll('.ai-box .checklist-item').forEach(item=>{
+      if(!item.querySelector('button')) item.insertAdjacentHTML('beforeend','<span style="margin-left:auto;display:flex;gap:4px"><button class="btn btn-success btn-sm">Approve</button><button class="btn btn-outline btn-sm">Decline</button></span>');
+    });
+    const aibox=document.querySelector('.ai-box');
+    if(aibox && !aibox.textContent.includes('Request Float Nurse')) aibox.insertAdjacentHTML('beforeend','<div class="btn-row mt8"><button class="btn btn-primary btn-sm">🙋 Request Float Nurse</button></div>');
+    const nwTable=document.querySelector('.tbl-wrap table');
+    const nwH=nwTable?.querySelector('thead tr');
+    if(nwH && !nwH.textContent.includes('Action')) nwH.insertAdjacentHTML('beforeend','<th>Action</th>');
+    nwTable?.querySelectorAll('tbody tr').forEach(tr=>{ if(!tr.querySelector('[data-action-cell]')) tr.insertAdjacentHTML('beforeend','<td data-action-cell><button class="btn btn-outline btn-sm">Reassign</button> <button class="btn btn-primary btn-sm">Message</button></td>'); });
+    document.querySelectorAll('.ward-cell').forEach(cell=>{
+      cell.onclick=()=>{ const room=cell.textContent.trim(); const pt=PATIENTS.find(p=>p.room===room); showModal(room, pt?`<div class="metric-row"><span>Patient</span><span class="font-bold">${pt.name}</span></div><div class="metric-row"><span>NEWS2</span><span>${pt.news2}</span></div><div class="metric-row"><span>Status</span><span>${pt.risk}</span></div>`:'<div class="text-sm">Bed available</div>',null,'Close'); };
+    });
+  }
+  if(currentTab==='charge-tasks'){
+    const title=document.querySelector('.page-title');
+    if(title && !document.querySelector('[data-charge-task-ctrl]')) title.insertAdjacentHTML('afterend','<div class="btn-row" data-charge-task-ctrl style="margin-bottom:8px"><button class="btn btn-primary btn-sm">+ Create Task</button><button class="btn btn-outline btn-sm">Filter by Nurse</button><button class="btn btn-outline btn-sm">Filter by Priority</button></div>');
+  }
+  if(currentTab==='qual-audit' && !document.querySelector('[data-evidence-pack]')){
+    document.querySelector('.page-title')?.insertAdjacentHTML('afterend','<div class="btn-row" data-evidence-pack style="margin-bottom:12px"><button class="btn btn-primary">📦 Export Evidence Pack</button><button class="btn btn-outline">Filter by Date</button></div>');
+  }
+  if(currentTab==='qual-incidents' && !document.querySelector('[data-new-incident]')){
+    document.querySelector('.page-title')?.insertAdjacentHTML('afterend','<div class="btn-row" data-new-incident style="margin-bottom:12px"><button class="btn btn-danger">🚨 Report New Incident</button></div>');
+  }
+  if(currentTab==='admin-ops'){
+    document.querySelectorAll('.metric-row').forEach(r=>{ if(!r.querySelector('button')) r.insertAdjacentHTML('beforeend','<button class="btn btn-outline btn-sm">Investigate</button>'); });
+  }
+  if(currentTab==='admin-staffing' && !document.querySelector('[data-staff-request]')){
+    document.querySelector('.panel')?.insertAdjacentHTML('beforeend','<div class="btn-row" data-staff-request style="margin-top:12px"><button class="btn btn-primary">+ Hire Request</button><button class="btn btn-outline">Request Agency Staff</button></div>');
+  }
+  if(currentTab==='qual-activity' && !document.querySelector('[data-activity-filter]')){
+    document.querySelector('.page-title')?.insertAdjacentHTML('afterend','<div class="btn-row" data-activity-filter style="margin-bottom:12px"><span class="text-sm">Date:</span><input type="date" style="border:1px solid var(--border);border-radius:6px;padding:4px 8px;font-family:inherit;font-size:13px"/><button class="btn btn-outline btn-sm">Filter</button><button class="btn btn-outline btn-sm">Export Log</button></div>');
+  }
+  if(currentTab==='phys-dashboard'){
+    document.querySelectorAll('.alert-item').forEach(a=>{ if(!a.querySelector('button')) a.insertAdjacentHTML('beforeend','<div class="btn-row mt8"><button class="btn btn-outline btn-sm">Review</button><button class="btn btn-primary btn-sm">Add Note</button></div>'); });
+  }
+  if(currentTab==='pt-appointments'){
+    const t=document.querySelector('.tbl-wrap table');
+    const h=t?.querySelector('thead tr');
+    if(h && !h.textContent.includes('Action')) h.insertAdjacentHTML('beforeend','<th>Action</th>');
+    t?.querySelectorAll('tbody tr').forEach(tr=>{ if(!tr.querySelector('[data-action-cell]')) tr.insertAdjacentHTML('beforeend','<td data-action-cell><button class="btn btn-outline btn-sm">View Report</button></td>'); });
+  }
+  if(currentTab==='admin-settings'){
+    document.querySelectorAll('.metric-row').forEach(r=>{
+      if(r.textContent.includes('Connected') || r.textContent.includes('Online') || r.textContent.includes('Beta') || r.textContent.includes('Active')){
+        if(!r.querySelector('button')){
+          r.insertAdjacentHTML('beforeend','<div class="btn-row"><button class="btn btn-outline btn-sm">Test Connection</button><button class="btn btn-outline btn-sm">Configure</button></div>');
+        }
+      }
+    });
+  }
+}
+
+function toggleAiAssistant(){
+  let panel = document.getElementById('aiPanel');
+  if(!panel){
+    panel = document.createElement('div');
+    panel.id = 'aiPanel';
+    panel.className = 'ai-panel';
+    panel.innerHTML = `<div class="panel-header">Universal AI Assistant</div>
+      <div class="text-sm mb8">Ask for patient status, note draft, alert explanation, or quick summary.</div>
+      <textarea id="aiPrompt" placeholder="Ask AI..." style="width:100%;min-height:80px"></textarea>
+      <div class="btn-row mt8"><button class="btn btn-ai btn-sm" id="askAiBtn">Ask</button></div>`;
+    document.body.appendChild(panel);
+    panel.querySelector('#askAiBtn').onclick=()=>{
+      const q = (document.getElementById('aiPrompt')?.value || '').toLowerCase();
+      let response = 'Request analyzed. Suggested next action generated.';
+      if(q.includes('sepsis')) response = 'Sepsis risk is high for Rahul Sharma; lactate and MAP trends are worsening.';
+      if(q.includes('handoff')) response = 'Handoff draft refreshed with pending critical items and escalation status.';
+      if(q.includes('medication') || q.includes('drug')) response = 'Medication safety check complete. Review active allergy and duplication warnings.';
+      if(q.includes('summary') || q.includes('note')) response = 'Clinical summary drafted from latest vitals, labs, and active alerts.';
+      const old = panel.querySelector('#aiResponse');
+      if(old) old.remove();
+      const resp = document.createElement('div');
+      resp.id='aiResponse';
+      resp.className='ai-box';
+      resp.style.marginTop='8px';
+      resp.innerHTML=`<div class="ai-box-title">🤖 Response</div><div class="ai-box-text">${response}</div>`;
+      panel.appendChild(resp);
+      showToast('AI response generated');
+    };
+  }
+  panel.classList.toggle('open');
+}
+
+function initGlobalUi(){
+  const aiIcon = document.querySelector('.nav-icon[title="AI Insights"]');
+  if(aiIcon) aiIcon.onclick = toggleAiAssistant;
+  const avatar = document.querySelector('.avatar');
+  if(avatar){
+    const menu = document.createElement('div');
+    menu.id = 'profileMenu';
+    menu.className = 'profile-menu';
+    menu.innerHTML = `<div class="profile-item">Profile</div><div class="profile-item">Preferences</div><div class="profile-item">Sign out</div>`;
+    document.body.appendChild(menu);
+    avatar.onclick=()=>menu.classList.toggle('open');
+  }
+  const fab = document.createElement('button');
+  fab.className = 'btn btn-ai ai-fab';
+  fab.textContent = '🤖';
+  fab.title = 'AI Assistant';
+  fab.onclick = toggleAiAssistant;
+  document.body.appendChild(fab);
+  const search = document.querySelector('.nav-search input');
+  if(search){
+    search.addEventListener('input',()=>{
+      const q = search.value.toLowerCase().trim();
+      document.querySelectorAll('tbody tr').forEach(tr=>{
+        tr.style.display = !q || tr.textContent.toLowerCase().includes(q) ? '' : 'none';
+      });
+    });
+  }
+}
+
+document.addEventListener('click',function(e){
+  const b = e.target.closest('button');
+  if(!b) return;
+  const txt = b.textContent.trim();
+  if(txt.includes('Add Vitals') || txt.includes('Record Vitals')) return openVitalsModal(b.dataset.patient);
+  if(txt.includes('Scan Medication')) return goTo('nurse-meds');
+  if(txt.includes('Open Note')) return goTo('nurse-docs');
+  if(txt.includes('Start Handoff')) return goTo('nurse-handoff');
+  if(txt==='Escalate ICU') return openEscalationModal();
+  if(txt.includes('Escalate')) return openEscalationModal();
+  if(txt==='View') return openPatientDetailModal(selectedPatient);
+  if(txt.includes('Administer')) return showModal('BCMA Confirmation',`<div class="text-sm">Confirm medication administration, patient wristband check, and high-alert double verification.</div><div class="form-row"><label><input type="checkbox"/> Wristband verified</label><label><input type="checkbox"/> Double verification complete</label></div>`,()=>{b.closest('tr').querySelector('.status-due,.status-overdue')?.classList.replace('status-due','status-given');showToast('Medication marked as Given');},'Confirm');
+  if(txt.includes('Generate Draft')) return setTimeout(()=>{const ta=document.querySelector('textarea'); if(ta) ta.value='AI drafted note generated at '+new Date().toLocaleTimeString(); showToast('AI draft generated');},1200);
+  if(txt.includes('Voice')) return showToast('Recording...');
+  if(txt.includes('Acknowledge')){ b.textContent='✅ Acknowledged'; b.disabled=true; const card=b.closest('.alert-item,tr'); if(card){card.style.opacity='.65';card.style.borderColor='var(--border)';} return; }
+  if(txt==='Complete' || txt==='Start'){ b.textContent='✅ Completed'; b.disabled=true; const tr=b.closest('tr'); if(tr){const st=tr.querySelector('.status-due,.status-overdue'); if(st){st.className='status-given';st.textContent='Completed';}} return showToast('Task updated');}
+  if(txt.includes('Sign & Submit')) return showToast('Note signed and submitted');
+  if(txt.includes('View All')) return goTo('nurse-meds');
+  if(txt==='Review') return goTo('phys-review');
+  if(txt.includes('Accept Protocol') || txt==='Accept') return showModal('Accept protocol?','This will acknowledge the alert and activate protocol.',()=>showToast('Protocol accepted'),'Accept');
+  if(txt.includes('Add Orders')) return goTo('phys-orders');
+  if(txt.includes('Adjust Orders')) return goTo('phys-orders');
+  if(txt.includes('ICU Transfer')) return openEscalationModal();
+  if(txt.includes('AI Consult')) return showToast('AI explanation expanded');
+  if(txt.includes('Request Consult') || txt.includes('Neurology Consult') || txt.includes('Cardiology Consult')) return showModal('Request consult','Consult request will be sent to specialist.',()=>showToast('Consult requested'),'Send');
+  if(txt.includes('Hold Medication') || txt==='Hold') return showToast('Medication placed on hold');
+  if(txt.includes('Close Alert') || txt==='Close') return showModal('Close alert?','This will mark the alert as resolved.',()=>showToast('Alert closed'),'Close');
+  if(txt.includes('View ABG')) return showToast('ABG results opened');
+  if(txt.includes('Assign') || txt.includes('Reassign') || txt.includes('Apply AI Assignment')) return showModal('Confirm assignment change','Update staffing assignment now?',()=>showToast('Assignment updated'),'Confirm');
+  if(txt.includes('Create Task')) return showModal('Create task','New task form placeholder.',()=>showToast('Task created'),'Create');
+  if(txt==='Add Note') return showModal('Add Clinical Note','<div class="form-row"><label>Note</label><textarea placeholder="Enter clinical note..."></textarea></div>',()=>showToast('Note added to patient record'),'Save Note');
+  if(txt.includes('Filter') || txt.includes('Sort')) return showToast('Filter/sort applied');
+  if(txt.includes('Send Handoff')) return showModal('Confirm Handoff','Are you sure? This will notify incoming nurse.',()=>showToast('Handoff sent successfully'),'Send');
+  if(txt==='✏️ Edit' || txt==='Edit'){
+    document.querySelectorAll('.isbar-text').forEach(el=>{
+      const ta=document.createElement('textarea');
+      ta.value=el.textContent;
+      ta.style.cssText='width:100%;font-family:inherit;font-size:13px;border:1.5px solid var(--primary);border-radius:6px;padding:8px';
+      el.replaceWith(ta);
+    });
+    return showToast('ISBAR sections now editable');
+  }
+  if(txt.includes('Regenerate AI ISBAR')) return showToast('AI ISBAR regenerated');
+  if(txt.includes('Accept Handoff')){
+    const pending = Array.from(document.querySelectorAll('.checklist-item .chk-icon')).filter(i=>i.textContent.trim()==='⏳').length;
+    return pending>0 ? showToast(`Cannot accept: ${pending} items unresolved`) : showModal('Accept Handoff?','All items resolved. Accept this handoff?',()=>showToast('Handoff accepted â€” shift transferred'),'Accept');
+  }
+  if(txt.includes('View Checklist')) return showToast('Checklist loaded in right panel');
+  if(txt.includes('Start Discharge')) return showToast('Discharge workflow started');
+  if(txt.includes('Complete Discharge')){
+    const incomplete = Array.from(document.querySelectorAll('.checklist-item .chk-icon')).filter(i=>i.textContent.trim()==='❌').length;
+    return incomplete>0 ? showToast(`Blocked: ${incomplete} checklist items incomplete`) : showModal('Confirm discharge?','All items complete. Proceed?',()=>showToast('Discharge completed âœ…'),'Confirm');
+  }
+  if(txt.includes('Generate Summary')) return showToast('Discharge summary generated');
+  if(txt.includes('Start Now') || txt.includes('Review Again')) return showModal('Education content','Education module opened with progress tracking.',()=>showToast('Marked as complete'),'Mark as Complete');
+  if(txt.includes('Start Session') || txt.includes('Save Session') || txt.includes('Schedule Follow-up')) return showToast('Session action completed');
+  if(txt==='Preview' || txt==='Use') return showToast(`Template ${txt.toLowerCase()}ed`);
+  if(txt.includes('Save Assessment')) return showToast('Teach-back assessment saved');
+  if(txt.includes('Full JCI Report')) return showToast('JCI report opened');
+  if(txt.includes('Download PDF')) return showToast('Download started');
+  if(txt.includes('Email to Me')) return showModal('Send email copy?','Discharge plan will be emailed to patient.',()=>showToast('Email sent'),'Send');
+  if(txt.includes('Email Report')) return showModal('Email report','Report will be emailed to pharmacy director.',()=>showToast('Report emailed'),'Send');
+  if(txt.includes('Request Float Nurse')) return showModal('Request Float Nurse','<div class="form-row"><label>Float Nurse Name</label><input value="Preeti Menon"/></div><div class="form-row"><label>Coverage Zone</label><select><option>ICU</option><option>Ward A</option><option>Ward B</option></select></div>',()=>showToast('Float nurse requested ✅'),'Request');
+  if(txt.includes('Call Float Nurse')) return showToast('Float nurse Preeti Menon notified ✅');
+  if(txt.includes('Export Evidence Pack')) return showModal('Export Evidence Pack','<div class="form-row"><label>Standard</label><select><option>JCI</option><option>NABH</option><option>JAWDA</option></select></div><div class="form-row"><label>Date Range</label><input type="date"/></div>',()=>showToast('Evidence pack downloading ✅'),'Export');
+  if(txt.includes('Report New Incident')) return showModal('Report New Incident','<div class="form-row"><label>Type</label><select><option>Near Miss</option><option>Medication Error</option><option>Fall</option></select></div><div class="form-row"><label>Severity</label><select><option>Critical</option><option>Moderate</option><option>Low</option></select></div><div class="form-row"><label>Description</label><textarea></textarea></div>',()=>showToast('Incident reported ✅'),'Submit Report');
+  if(txt.includes('Hire Request') || txt.includes('Request Agency')) return showModal('Staff Request','<div class="form-row"><label>Request Type</label><select><option>Hire</option><option>Agency</option></select></div><div class="form-row"><label>Zone</label><select><option>ICU</option><option>Ward A</option><option>Ward B</option></select></div>',()=>showToast('Staff request submitted ✅'),'Submit');
+  if(txt.includes('Order New Lab')) return goTo('phys-orders');
+  if(txt.includes('Message Dr') || txt.includes('Ask a Question')) return goTo('pt-messages');
+  if(txt.includes('Add to Calendar')) return showToast('Added to calendar ✅');
+  if(txt.includes('Report Side Effect')) return showModal('Report Side Effect','<div class="form-row"><label>Medication</label><input/></div><div class="form-row"><label>Symptom Description</label><textarea placeholder="Describe the side effect..."></textarea></div>',()=>showToast('Side effect reported'),'Submit');
+  if(txt.includes('Save Questions')) return showToast('Questions saved — your nurse will review them');
+  if(txt.includes('Send via WhatsApp')) return showModal('Send discharge plan?','Discharge instructions will be sent to patient WhatsApp.',()=>showToast('Sent via WhatsApp ✅'),'Send');
+  if(txt.includes('Send via SMS')) return showToast('Sent via SMS ✅');
+  if(txt.includes('New Message')) return showModal('New Message',`<div class="form-row"><label>To</label><select>${Object.values(PERSONAS).map(p=>`<option>${p.label}</option>`).join('')}</select></div><div class="form-row"><label>Message</label><textarea placeholder="Type your message..."></textarea></div>`,()=>showToast('Message sent'),'Send');
+  if(txt.startsWith('Send')){ 
+    const i=document.querySelector('#chatInput') || document.querySelector('input[placeholder*="Type a message"]'); 
+    const body=document.getElementById('chatBody');
+    if(i&&i.value.trim()){
+      if(body){
+        body.insertAdjacentHTML('beforeend',`<div style="align-self:flex-end;max-width:75%"><div style="background:var(--primary);color:#fff;border-radius:12px 12px 0 12px;padding:10px 14px;font-size:13px">${i.value.replace(/</g,'&lt;')}</div><div class="text-sm" style="margin-top:3px;text-align:right">Now</div></div>`);
+        body.scrollTop = body.scrollHeight;
+      }
+      showToast('Message sent');i.value='';
+    } 
+  }
+  if(txt.includes('Save Changes')) return showToast('Settings saved ✅');
+  if(txt.includes('Test Connection')) return showToast('Integration test successful');
+  if(txt.includes('Configure')) return showToast('Integration settings opened');
+  if(txt.includes('Reset Defaults')) return showModal('Reset settings?','This will restore default system values.',()=>showToast('Defaults restored'),'Reset');
+  if(txt.includes('Export PDF')) return showToast('PDF export started');
+  if(txt.includes('Send to Admin')) return showModal('Send report to admin?','Daily report will be shared with admins.',()=>showToast('Report sent to admin'),'Send');
+  if(txt.includes('Submit Order')) return showToast('Order submitted and sent to pharmacist');
+  if(txt.includes('Save Draft')) return showToast('Draft saved — '+new Date().toLocaleTimeString());
+  if(txt.includes('Approve') || txt.includes('Decline') || txt.includes('Notify') || txt.includes('Override')){ b.disabled=true; b.style.opacity='.4'; return showToast('Action recorded'); }
+  if(txt.includes('Dismiss')){b.closest('.ai-box')?.remove();return showToast('Insight dismissed');}
+});
+
+document.addEventListener('keydown',function(e){
+  if(e.key==='Enter' && e.target.matches('input[placeholder*="Type a message"]')){
+    e.preventDefault();
+    const btn = e.target.parentElement.querySelector('button');
+    if(btn) btn.click();
+  }
+});
+
+document.addEventListener('click', function(e){
+  const notif = document.getElementById('notifPanel');
+  if(notif && !e.target.closest('.notif-wrap') && notif.classList.contains('open')){
+    notif.classList.remove('open');
+  }
+});
+
+// Init
+renderSidebar('nurse');
+renderMain('nurse-dashboard');
+initGlobalUi();
+
+</script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
